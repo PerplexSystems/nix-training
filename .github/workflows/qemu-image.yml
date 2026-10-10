@@ -1,0 +1,73 @@
+name: QEMU image
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: qemu-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: cachix/install-nix-action@v31
+      - name: Restore and save Nix store
+        uses: nix-community/cache-nix-action@v7
+        with:
+          primary-key: nix-${{ matrix.arch }}-${{ hashFiles('flake.lock') }}
+          restore-prefixes-first-match: nix-${{ matrix.arch }}-
+          save: ${{ github.ref == 'refs/heads/main' }}
+          gc-max-store-size-linux: 4G
+      - name: Build image
+        run: nix build .#qemu-image --out-link result
+      - name: Check image, boot, and SSH login
+        env:
+          VM_ARCH: ${{ matrix.arch }}
+        run: nix develop .#ci --command bash scripts/check-vm-image.sh result/nix-training-${{ matrix.arch }}.qcow2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nix-training-${{ matrix.arch }}
+          path: result/nix-training-${{ matrix.arch }}.qcow2
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 0
+
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nix-training-*
+          path: image
+          merge-multiple: true
+      - name: Publish latest working image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "vm-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            image/nix-training-*.qcow2 \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Nix training QEMU image" \
+            --notes "Built and boot-tested from commit $GITHUB_SHA. Login: gambi / gambi. Nix flakes enabled." \
+            --latest
