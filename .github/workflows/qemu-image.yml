@@ -1,4 +1,4 @@
-name: QEMU image
+name: "[QEMU] Build and Publish NixOS Image"
 
 on:
   push:
