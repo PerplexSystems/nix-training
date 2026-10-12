@@ -32,7 +32,10 @@ if [[ $arch == aarch64 ]]; then
   )
   qemu=qemu-system-aarch64
 else
-  qemu_args+=(-machine "accel=$accel")
+  qemu_args+=(
+    -machine "accel=$accel"
+    -bios "${VM_FIRMWARE:-edk2-x86_64-code.fd}"
+  )
   qemu=qemu-system-x86_64
 fi
 

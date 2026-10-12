@@ -3,6 +3,8 @@ set -euo pipefail
 
 image=${1:?Usage: check-vm-image.sh IMAGE.qcow2}
 ssh_port=${VM_SSH_PORT:-2222}
+boot_timeout=${VM_BOOT_TIMEOUT:-180}
+ssh_timeout=${VM_SSH_TIMEOUT:-60}
 qemu-img check -f qcow2 "$image"
 
 boot_log=$(mktemp)
@@ -20,7 +22,7 @@ VM_HEADLESS=1 VM_SSH_PORT="$ssh_port" bash scripts/run-vm.sh "$image" \
   >"$boot_log" 2>&1 &
 qemu_pid=$!
 
-for ((attempt = 0; attempt < 180; attempt++)); do
+for ((attempt = 0; attempt < boot_timeout; attempt++)); do
   if grep -q 'nix-training login:' "$boot_log"; then
     echo "VM reached the serial login prompt."
     break
@@ -35,11 +37,11 @@ done
 
 if ! grep -q 'nix-training login:' "$boot_log"; then
   cat "$boot_log"
-  echo "VM did not reach the login prompt within 180 seconds." >&2
+  echo "VM did not reach the login prompt within ${boot_timeout} seconds." >&2
   exit 1
 fi
 
-for ((attempt = 0; attempt < 60; attempt++)); do
+for ((attempt = 0; attempt < ssh_timeout; attempt++)); do
   if ssh_output=$(SSHPASS=gambi sshpass -e ssh \
     -F /dev/null \
     -o BatchMode=no \
@@ -73,5 +75,5 @@ for ((attempt = 0; attempt < 60; attempt++)); do
 done
 
 cat "$boot_log"
-echo "SSH password login did not succeed within 60 seconds." >&2
+echo "SSH password login did not succeed within ${ssh_timeout} seconds." >&2
 exit 1
