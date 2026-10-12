@@ -57,6 +57,7 @@ flycheck_*.el
 # Ignore build outputs from performing a nix-build or `nix build` command
 result
 result-*
+/images/
 
 # Ignore automatically generated direnv output
 .direnv
