@@ -66,7 +66,7 @@ make run
 make test
 ```
 
-On Linux, `make image` builds the matching NixOS image. On macOS, it downloads the matching image from the latest release; `make run` needs QEMU, while `make test` also needs Nix. `make run` prints the guest login (`gambi` / `gambi`), forwards SSH to `127.0.0.1:2222`, and discards guest changes on exit. `make test` uses port `2223`, so both can run at once. Override `VM_SSH_PORT`, `TEST_SSH_PORT`, or `VM_MEMORY` on the `make` command line if needed. On ARM64, QEMU boots with UEFI firmware; set `VM_FIRMWARE` to a firmware file if QEMU cannot find `edk2-aarch64-code.fd` in its data directory. `make vm` builds the local VM launcher on Linux.
+On Linux, `make image` builds the matching NixOS image. On macOS, it downloads the matching image from the latest release; `make run` needs QEMU, while `make test` also needs Nix. `make run` prints the guest login (`gambi` / `gambi`), forwards SSH to `127.0.0.1:2222`, and discards guest changes on exit. `make test` uses port `2223`, so both can run at once. Override `VM_SSH_PORT`, `TEST_SSH_PORT`, or `VM_MEMORY` on the `make` command line if needed. QEMU boots the image with UEFI firmware on both architectures; set `VM_FIRMWARE` to a firmware file if QEMU cannot find `edk2-x86_64-code.fd` or `edk2-aarch64-code.fd` in its data directory. `make vm` builds the local VM launcher on Linux.
 
 For quick local experiments with Nix installed, build the VM launcher from the same guest configuration:
 
@@ -80,7 +80,7 @@ The launcher uses your host's Nix store and writes guest state to `nix-training.
 Run a downloaded file directly with QEMU, or use `make run` to select the correct command. This example is for x86_64; for a local build, use `result/nix-training-x86_64.qcow2` as the drive path:
 
 ```sh
-qemu-system-x86_64 -m 1024 -drive file=nix-training-x86_64.qcow2,format=qcow2,if=virtio -nic user,hostfwd=tcp:127.0.0.1:2222-:22 -nographic
+qemu-system-x86_64 -m 1024 -machine q35 -drive if=pflash,format=raw,readonly=on,file=/path/to/edk2-x86_64-code.fd -drive file=nix-training-x86_64.qcow2,format=qcow2,if=virtio -nic user,hostfwd=tcp:127.0.0.1:2222-:22 -nographic
 ```
 
 Log in on the console as `gambi` with password `gambi`, or connect with `ssh -p 2222 gambi@127.0.0.1`. The guest enables `nix-command` and `flakes`, so commands such as `nix flake show <flake-ref>` work inside it (remote flake inputs need network access). You can also add this to `~/.ssh/config`:

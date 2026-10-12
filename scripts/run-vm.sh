@@ -24,6 +24,27 @@ qemu_args=(
   -drive "file=$image,format=qcow2,if=virtio,snapshot=on"
 )
 
+# Resolve a bare firmware name against the QEMU data directories.
+find_firmware() {
+  local firmware=$1
+  if [[ -e $firmware ]]; then
+    printf '%s\n' "$firmware"
+    return 0
+  fi
+  local qemu_bin candidate
+  qemu_bin=$(command -v "qemu-system-${arch}")
+  for candidate in \
+    "$(dirname "$(dirname "$qemu_bin")")/share/qemu/$firmware" \
+    "/usr/share/qemu/$firmware"
+  do
+    if [[ -e $candidate ]]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
 if [[ $arch == aarch64 ]]; then
   qemu_args+=(
     -machine "virt,accel=$accel"
@@ -32,9 +53,16 @@ if [[ $arch == aarch64 ]]; then
   )
   qemu=qemu-system-aarch64
 else
+  # QEMU's bundled x86_64 EDK2 image is too large for -bios, so attach it
+  # as a read-only pflash device instead.
+  firmware=${VM_FIRMWARE:-edk2-x86_64-code.fd}
+  if ! firmware=$(find_firmware "$firmware"); then
+    echo "UEFI firmware '${VM_FIRMWARE:-edk2-x86_64-code.fd}' not found; set VM_FIRMWARE." >&2
+    exit 1
+  fi
   qemu_args+=(
-    -machine "accel=$accel"
-    -bios "${VM_FIRMWARE:-edk2-x86_64-code.fd}"
+    -machine "q35,accel=$accel"
+    -drive "if=pflash,format=raw,readonly=on,file=$firmware"
   )
   qemu=qemu-system-x86_64
 fi
