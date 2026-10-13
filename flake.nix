@@ -11,14 +11,10 @@
 
     flake-parts.url = "github:hercules-ci/flake-parts";
 
-    treefmt-nix.url = "github:numtide/treefmt-nix";
-
-    nix2container = {
-      url = "github:nlewo/nix2container";
+    treefmt-nix = {
+      url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    mk-shell-bin.url = "github:rrbutani/nix-mk-shell-bin";
   };
 
   outputs =
@@ -35,30 +31,22 @@
       ];
       systems = nixpkgs.lib.systems.flakeExposed;
 
-      flake.nixosConfigurations = {
-        training-vm = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          modules = [ ./nixos/training-vm.nix ];
+      flake.nixosConfigurations =
+        let
+          mkTrainingSystem =
+            system: extraModules:
+            nixpkgs.lib.nixosSystem {
+              inherit system;
+              modules = [ ./nixos/training-vm.nix ] ++ extraModules;
+            };
+          vmModule = nixpkgs + "/nixos/modules/virtualisation/qemu-vm.nix";
+        in
+        {
+          training-vm = mkTrainingSystem "x86_64-linux" [ vmModule ];
+          training-image = mkTrainingSystem "x86_64-linux" [ ./nixos/training-image.nix ];
+          training-vm-aarch64 = mkTrainingSystem "aarch64-linux" [ vmModule ];
+          training-image-aarch64 = mkTrainingSystem "aarch64-linux" [ ./nixos/training-image.nix ];
         };
-        training-image = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          modules = [
-            ./nixos/training-vm.nix
-            ./nixos/training-image.nix
-          ];
-        };
-        training-vm-aarch64 = nixpkgs.lib.nixosSystem {
-          system = "aarch64-linux";
-          modules = [ ./nixos/training-vm.nix ];
-        };
-        training-image-aarch64 = nixpkgs.lib.nixosSystem {
-          system = "aarch64-linux";
-          modules = [
-            ./nixos/training-vm.nix
-            ./nixos/training-image.nix
-          ];
-        };
-      };
 
       perSystem =
         {
@@ -68,12 +56,6 @@
           ...
         }:
         {
-          # This sets `pkgs` to a nixpkgs with allowUnfree option set.
-          _module.args.pkgs = import nixpkgs {
-            inherit system;
-            config.allowUnfree = true;
-          };
-
           packages =
             lib.optionalAttrs (system == "x86_64-linux") {
               qemu-image = self.nixosConfigurations.training-image.config.system.build.image;
@@ -89,10 +71,10 @@
             programs.nixfmt.enable = true;
           };
 
-          # Native Nix devShells replacement
+          # Tool-only environment used by the image workflow.
           devShells = {
             # nix develop .#ci
-            ci = pkgs.mkShell {
+            ci = pkgs.mkShellNoCC {
               name = "ci-shell";
               packages = [
                 pkgs.gnumake
@@ -114,9 +96,9 @@
               in
               if workingDirectory == "" then builtins.toString ./. else workingDirectory;
 
-            # OCI packaging is defined above; disable devenv's implicit shell
-            # containers so flake checks do not require unrelated container inputs.
+            # Disable implicit containers: repository tooling only needs a shell.
             containers = lib.mkForce { };
+            stdenv = pkgs.stdenvNoCC;
 
             packages = with pkgs; [
               bash
