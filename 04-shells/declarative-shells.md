@@ -1,43 +1,40 @@
-# Declarative Shells with `shell.nix`
+# Declarative development shells
 
-> Put the environment in a version-controlled `shell.nix`: pinned nixpkgs, packages, env vars, and a startup hook. Anyone gets the same shell by running `nix-shell`.
+Expose an environment as `devShells.<system>.<name>` in a flake. The [complete plain-shell example](plain-flake-shell/flake.nix) supplies the supported systems and locked nixpkgs; its environment is:
 
-## A basic `shell.nix`
 ```nix
-let
-  nixpkgs = fetchTarball "https://github.com/NixOS/nixpkgs/tarball/nixos-24.05";
-  pkgs = import nixpkgs { config = {}; overlays = []; };  # ignore global user config
-in
+{ pkgs }:
 pkgs.mkShellNoCC {
-  packages = with pkgs; [ cowsay lolcat ];
-
-  GREETING = "Hello, Nix!";           # any extra attribute becomes an env var
-
+  packages = [ pkgs.jq ];
+  REPORT_TITLE = "Gambiconf training";
   shellHook = ''
-    echo $GREETING | cowsay | lolcat
+    printf 'Try: bash report.sh\n'
   '';
 }
 ```
+
+The flake imports this function with its per-system `pkgs` and assigns the result to `devShells.${system}.default`.
+
 ```sh
-nix-shell          # picks up ./shell.nix (or default.nix if there's no shell.nix)
+nix develop
+nix develop --command bash report.sh
 ```
 
 ## Key concepts
-- **`mkShell` vs `mkShellNoCC`:** `mkShell` includes a C compiler toolchain (stdenv). `NoCC` skips it and is lighter for tool-only shells.
-- Both are wrappers around `mkDerivation`, so they accept `buildInputs`, `nativeBuildInputs`, and so on. **`packages` is an alias for `nativeBuildInputs`.**
-- **Env vars:** any unreserved attribute that can be coerced to a string is exported.
-- **Protected vars:** `nix-shell` sets some variables itself, such as `PS1`. Set those in `shellHook` instead.
-- **`shellHook`:** a bash snippet run after `$stdenv/setup` is sourced. It runs *only* in shells, never in real builds.
-- Pin nixpkgs, either to a release branch tarball or better to a commit, and set `config = {}` and `overlays = []` so user-global settings can't leak in.
 
-## Next steps
-- Auto-activate the shell on `cd` with [direnv](https://nix.dev/guides/recipes/direnv) (`use nix` / `use flake`).
-- Manage pins with `npins`, or switch to flakes and a lock file ([../05-flakes/](../05-flakes/README.md)).
+- **`mkShellNoCC`:** a standard shell environment without a compiler. Prefer it for tools such as jq. Use `mkShell` when a compiler is needed.
+- **`packages`:** adds tools through `nativeBuildInputs`.
+- **Environment variables:** extra unreserved, string-coercible attributes become environment variables.
+- **`shellHook`:** runs on shell entry, including `nix develop --command`; it is not a package build phase.
+- **`inputsFrom`:** shares build dependencies from existing derivations. It does not install their resulting executables.
+- **Lock:** `nix develop` uses the current flake's resolved inputs. It is not necessary to import `<nixpkgs>` or fetch a separate tarball inside the shell definition.
+- **Isolation:** interactive commands can access your home directory, network and inherited tools. This is not the build sandbox.
 
-## See also
-- [ad-hoc-shells.md](ad-hoc-shells.md)
-- [nix-shell-vs-nix-develop.md](nix-shell-vs-nix-develop.md)
-- [../06-nixpkgs/stdenv.md](../06-nixpkgs/stdenv.md): what `mkDerivation` provides
+For automatic activation, an optional `.envrc` containing `use flake` works with nix-direnv. Read it before running `direnv allow`.
+
+The older `shell.nix` / `nix-shell` interface remains useful when working with projects that use it; see the [comparison](nix-shell-vs-nix-develop.md).
 
 ---
-Source: <https://nix.dev/tutorials/first-steps/declarative-shell.html>
+Sources:
+- <https://nix.dev/guides/recipes/sharing-dependencies.html>
+- <https://nixos.org/manual/nixpkgs/unstable/#sec-pkgs-mkShell>
