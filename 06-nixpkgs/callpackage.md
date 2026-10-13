@@ -11,15 +11,14 @@ writeShellScriptBin "hello" ''
 ''
 ```
 ```nix
-# default.nix
-let pkgs = import <nixpkgs> { }; in
+# Inside a flake's per-system package definition, with pkgs from its nixpkgs input:
 rec {
   hello       = pkgs.callPackage ./hello.nix { audience = "people"; };  # explicit args win
   hello-folks = hello.override { audience = "folks"; };                  # re-call with new args
 }
 ```
 ```sh
-nix-build -A hello-folks && ./result/bin/hello   # Hello, folks!
+nix run .#hello-folks   # Hello, folks!
 ```
 - For each function argument, `callPackage` passes `pkgs.<name>` if it exists. The second argument supplies or overrides specific values.
 - Real-world use: `callPackage ./go-program.nix { buildGoModule = buildGo121Module; }` swaps the toolchain.
@@ -29,7 +28,7 @@ nix-build -A hello-folks && ./result/bin/hello   # Hello, folks!
 When packages depend on each other, don't thread them through by hand:
 ```nix
 let
-  pkgs = import <nixpkgs> { };
+  pkgs = nixpkgs.legacyPackages.${system};
   callPackage = pkgs.lib.callPackageWith (pkgs // packages);
   packages = {
     a = callPackage ./a.nix { };

@@ -3,6 +3,8 @@
 > `flake.nix` is an attribute set with `description`, `inputs`, `outputs` (a function of the resolved inputs), and optionally `nixConfig`.
 
 ## Minimal flake
+
+You first used this shape in [module 00](../00-getting-started/README.md). The [composition exercise](composition/README.md) provides a complete locked multi-system version with a producer input and a check.
 ```nix
 {
   description = "My example flake";
@@ -29,7 +31,7 @@
 ## Inputs
 ```nix
 inputs = {
-  nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.05";
+  nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
   home-manager = {
     url = "github:nix-community/home-manager";
     inputs.nixpkgs.follows = "nixpkgs";   # reuse OUR nixpkgs; avoids duplicates
@@ -57,7 +59,7 @@ nixosModules.<name>                 # NixOS modules
 nixosConfigurations.<host>          # nixos-rebuild --flake .#host
 templates.<name>                    # nix flake init -t
 ```
-Flakes have no `system` argument, so you generate per-system outputs yourself, e.g. with `nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (system: …)`, `flake-utils`, or `flake-parts`.
+Flakes have no `system` argument, so you generate per-system outputs yourself. The exercises use `nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" ] (system: …)`. The root maintenance flake uses flake-parts. `builtins.currentSystem` is not available in pure evaluation.
 
 ## `flake.lock`
 - JSON describing a **graph** of nodes: `root` → inputs → their inputs…
