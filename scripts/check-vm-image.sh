@@ -9,6 +9,7 @@ qemu-img check -f qcow2 "$image"
 
 boot_log=$(mktemp)
 qemu_pid=
+# shellcheck disable=SC2329 # Invoked by the EXIT trap.
 cleanup() {
   if [[ -n "$qemu_pid" ]]; then
     kill "$qemu_pid" 2>/dev/null || true
@@ -18,7 +19,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-VM_HEADLESS=1 VM_SSH_PORT="$ssh_port" bash scripts/run-vm.sh "$image" \
+# Keep the SSH forward but prohibit guest access to external download servers.
+VM_HEADLESS=1 VM_RESTRICT_NETWORK=on VM_SSH_PORT="$ssh_port" bash scripts/run-vm.sh "$image" \
   >"$boot_log" 2>&1 &
 qemu_pid=$!
 
@@ -61,6 +63,19 @@ for ((attempt = 0; attempt < ssh_timeout; attempt++)); do
     if [[ $ssh_user == gambi ]] && [[ " $ssh_groups " == *" wheel "* ]] && [[ $ssh_uid == 0 ]] &&
       [[ " $ssh_features " == *" nix-command "* ]] && [[ " $ssh_features " == *" flakes "* ]]; then
       echo "SSH password login, sudo access, and Nix flakes succeeded."
+      SSHPASS=gambi sshpass -e ssh \
+        -F /dev/null \
+        -o PreferredAuthentications=password \
+        -o PubkeyAuthentication=no \
+        -o StrictHostKeyChecking=no \
+        -o UserKnownHostsFile=/dev/null \
+        -p "$ssh_port" \
+        gambi@127.0.0.1 \
+        'bash ~/nix-training/scripts/check-workshop.sh && printf "gambi\n" | sudo -S -p "" bash /home/gambi/nix-training/scripts/check-web-lab.sh' || {
+          echo "Offline workshop or web rollback checks failed." >&2
+          exit 1
+        }
+      echo "Offline workshop and web rollback checks succeeded."
       exit 0
     fi
     echo "SSH login returned unexpected user, groups, sudo access, or Nix features: $ssh_output" >&2

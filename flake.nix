@@ -37,6 +37,7 @@
             system: extraModules:
             nixpkgs.lib.nixosSystem {
               inherit system;
+              specialArgs = { inherit nixpkgs; };
               modules = [ ./nixos/training-vm.nix ] ++ extraModules;
             };
           vmModule = nixpkgs + "/nixos/modules/virtualisation/qemu-vm.nix";

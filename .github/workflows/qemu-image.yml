@@ -45,11 +45,12 @@ jobs:
           gc-max-store-size-linux: 4G
       - name: Build image
         run: nix build .#qemu-image --out-link result
-      - name: Check image, boot, and SSH login
+      - name: Check image, offline exercises, and web rollback
         env:
           VM_ARCH: ${{ matrix.arch }}
           VM_BOOT_TIMEOUT: ${{ matrix.boot_timeout }}
           VM_SSH_TIMEOUT: ${{ matrix.ssh_timeout }}
+          VM_MEMORY: 2048
         run: nix develop .#ci --command bash scripts/check-vm-image.sh result/nix-training-${{ matrix.arch }}.qcow2
       - uses: actions/upload-artifact@v4
         with:
@@ -81,5 +82,5 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Nix training QEMU image" \
-            --notes "Built and boot-tested from commit $GITHUB_SHA. Login: gambi / gambi. Nix flakes enabled." \
+            --notes "Built and boot-tested from commit $GITHUB_SHA. Offline core exercises and web-server switch/rollback checked. Login: gambi / gambi. Nix flakes enabled; workspace: ~/nix-training." \
             --latest

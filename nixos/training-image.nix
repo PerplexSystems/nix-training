@@ -2,14 +2,35 @@
   config,
   lib,
   modulesPath,
+  nixpkgs,
   pkgs,
   ...
 }:
 let
   inherit (pkgs.stdenv.hostPlatform) efiArch;
+  # The exact store path that a locked `tarball` input resolves to: the
+  # imported tree named "source". With Nix >= 2.35 in the guest, a valid
+  # path here lets flake evaluation reuse the preloaded pin with no
+  # download. Referencing `pkgs.path` through package-typed options is not
+  # enough: it gets re-imported under its basename, producing a
+  # differently-named copy that no lock file resolves to.
+  nixpkgsSource = builtins.path {
+    path = nixpkgs.outPath;
+    name = "source";
+  };
+  registration = pkgs.closureInfo {
+    rootPaths = [
+      config.system.build.toplevel
+      nixpkgsSource
+    ];
+  };
 in
 {
-  imports = [ (modulesPath + "/image/repart.nix") ];
+  imports = [
+    (modulesPath + "/image/repart.nix")
+    ../07-nixos/web-server/disk.nix
+    ./training-preload.nix
+  ];
 
   # Build the image with systemd-repart entirely in userspace, so no
   # KVM-capable builder (e.g. GitHub's ARM runners) is required.
@@ -44,7 +65,13 @@ in
         };
       };
       root = {
-        storePaths = [ config.system.build.toplevel ];
+        storePaths = [
+          config.system.build.toplevel
+          nixpkgsSource
+        ];
+        # Store files alone are not valid Nix paths in a fresh guest database.
+        # Keep this outside the system closure to avoid a self-reference.
+        contents."/etc/nix-training-registration".source = "${registration}/registration";
         repartConfig = {
           Type = "root";
           Format = "ext4";
@@ -69,32 +96,4 @@ in
     })
   );
 
-  boot.loader.systemd-boot.enable = true;
-
-  boot.growPartition = true;
-
-  fileSystems = {
-    "/" = {
-      device = "/dev/disk/by-label/nixos";
-      autoResize = true;
-      fsType = "ext4";
-    };
-    "/boot" = {
-      device = "/dev/disk/by-label/ESP";
-      fsType = "vfat";
-    };
-  };
-
-  # Do not embed the full nixpkgs source just to provide a local flake registry.
-  nixpkgs.flake.setNixPath = false;
-  nixpkgs.flake.setFlakeRegistry = false;
-
-  # Students use the prebuilt guest; installer and rebuild commands needlessly
-  # pull Python and other large tools into its store closure.
-  system.disableInstallerTools = true;
-
-  boot.initrd.availableKernelModules = [
-    "virtio_pci"
-    "virtio_blk"
-  ];
 }
