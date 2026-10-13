@@ -17,12 +17,24 @@ A **derivation** is the bridge between the language and the store. A Nix express
 5. [debugging.md](debugging.md): `--show-trace`, `nix repl`, tracing, and keeping failed builds
 
 ## Try it
+
+Run these standalone flakes in order, using their supplied locks:
+
+| Exercise | Time | Result |
+|---|---|---|
+| [00 · Raw derivation](00-raw-derivation/README.md) | 5 min | A text file built by a declared Bash |
+| [01 · GNU Hello](01-gnu-hello/README.md) | 10–15 min | A compiled and checked executable |
+| [02 · Static site](02-static-site/README.md) | 5–10 min | HTML generated from local JSON |
+
+From the raw-derivation directory:
+
 ```sh
-nix repl
-nix-repl> d = derivation { name = "hi"; system = builtins.currentSystem; builder = "/bin/sh"; args = [ "-c" "echo hi > $out" ]; }
-nix-repl> d.drvPath
-nix-repl> :b d
+nix derivation show
+nix build -L
+cat result
 ```
+
+Keep advanced attributes, IFD and distributed builds as reference or extension material after the core exercises. [Module 06](../06-nixpkgs/README.md) deepens the packaging model with `callPackage` and an optional `icat` challenge from nix.dev.
 
 **Next:** [04 · Shells](../04-shells/README.md) shows how to use derivations as development environments.
 

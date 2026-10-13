@@ -32,21 +32,24 @@ Nix runs on Linux, macOS and even Windows [Through NixOS-WSL](https://github.com
 
 | # | Module | You'll learn |
 |---|---|---|
+| 00 | [Getting started](00-getting-started/README.md) | run a flake, build a package, inspect its locked inputs |
 | 01 | [Nix Language](01-nix-language/README.md) | types, syntax, operators, scoping, strings and context, builtins |
 | 02 | [Nix Store](02-nix-store/README.md) | file system objects, store objects and paths, store types, profiles, GC, substituters |
-| 03 | [Derivations](03-derivations/README.md) | `derivation`, advanced attributes, IFD, remote builds, debugging |
-| 04 | [Shells](04-shells/README.md) | `nix-shell -p`, `shell.nix`, `nix develop`, shebang scripts |
-| 05 | [Flakes](05-flakes/README.md) | `flake.nix`, inputs/outputs, `flake.lock`, flakerefs, the new CLI |
+| 03 | [Derivations](03-derivations/README.md) | build a raw derivation, GNU Hello and a static page; debug builds |
+| 04 | [Development shells](04-shells/README.md) | `devShells`, `nix develop`, lightweight tools and package build environments |
+| 05 | [Flakes in depth](05-flakes/README.md) | compose flakes, align inputs, update locks, expose checks |
 | 06 | [Nixpkgs](06-nixpkgs/README.md) | `callPackage`, packaging, `stdenv`, overrides and overlays |
 | 07 | [NixOS](07-nixos/README.md) | system configuration, VMs, the module system, VM integration tests |
 | 08 | [Declarative Infra](08-declarative-infra/README.md) | nixos-anywhere + disko, Terraform, running a binary cache |
 
 ## How to use this repo
 
-- Work through the modules **in order**. Each README gives a reading order for its notes and links to the next module.
+- Start at **00** and work through the modules in order. Flakes are the course's interface from the first exercise; module 05 explores them in depth.
+- Each runnable exercise has a standalone `flake.nix` and `flake.lock`. Run its commands **inside its directory**. The root flake maintains this repository and builds the training VM.
+- Keep the supplied locks during the workshop. Examples share the root nixpkgs source and revision so cached dependencies can be reused. This pin supports x86_64 Linux, ARM64 Linux and Apple Silicon macOS; Intel Mac participants use the x86_64 guest.
 - Every note ends with the upstream **Source** links. The notes are condensed summaries, and the manual remains the authority.
 - Nix manual pages are cited at version **2.34**.
-- Try the examples in `nix repl` or a scratch directory as you go.
+- Use `nix build`, `nix run`, `nix develop` and `nix repl` (`:lf .`) as you go. Traditional commands appear only where they help explain an existing interface or inspect low-level state.
 
 ## Training VM
 

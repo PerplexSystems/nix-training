@@ -1,2 +1,35 @@
 # Nix Training
 
+🌐 [🇺🇸 English](README.md) | [🇧🇷 Português](README.pt-br.md)
+
+Material do treinamento de Nix criado para a [Gambiconf 2026](https://gambiconf.dev/).
+
+## Como seguir o curso
+
+Comece pelo módulo **00**. Usamos flakes desde o primeiro exercício, com `nix build`, `nix run` e `nix develop`. O módulo 05 aprofunda o que você já terá utilizado.
+
+Cada exemplo executável tem seu próprio `flake.nix` e `flake.lock` e pode ser copiado separadamente. Execute os comandos **dentro do diretório do exemplo**. O flake da raiz serve para manter o repositório e construir a VM do curso.
+
+Mantenha os arquivos de lock fornecidos: todos os exemplos usam a mesma revisão do nixpkgs para reaproveitar downloads. A revisão suporta Linux x86_64, Linux ARM64 e macOS Apple Silicon. Em um Mac Intel, faça os exercícios na VM Linux x86_64.
+
+## Módulos
+
+Os textos dos módulos estão em inglês.
+
+| # | Módulo | Conteúdo |
+|---|---|---|
+| 00 | [Primeiros passos](00-getting-started/README.md) | executar um flake, construir um pacote e inspecionar o lock |
+| 01 | [Linguagem Nix](01-nix-language/README.md) | tipos, funções, escopo, strings e builtins |
+| 02 | [Nix store](02-nix-store/README.md) | caminhos, dependências, perfis e caches |
+| 03 | [Derivações](03-derivations/README.md) | derivação básica, GNU Hello e geração de HTML |
+| 04 | [Ambientes de desenvolvimento](04-shells/README.md) | `devShells`, ferramentas leves e ambientes de compilação |
+| 05 | [Flakes em profundidade](05-flakes/README.md) | composição, atualização de inputs, sistemas e checks |
+| 06 | [Nixpkgs](06-nixpkgs/README.md) | empacotamento, `callPackage`, overrides e overlays |
+| 07 | [NixOS](07-nixos/README.md) | configuração, servidor web, gerações e rollback |
+| 08 | [Infraestrutura declarativa](08-declarative-infra/README.md) | instalação remota, Terraform e cache binário |
+
+## VM do treinamento
+
+As [releases](https://github.com/PerplexSystems/nix-training/releases/latest) oferecem imagens qcow2 para x86_64 e ARM64. O comando `make run` seleciona a arquitetura, inicia a VM e encaminha SSH para `127.0.0.1:2222`. Usuário e senha: `gambi` / `gambi`. As alterações da VM são descartadas ao sair.
+
+Consulte [Training VM](README.md#training-vm) para os comandos de construção, requisitos do QEMU e configuração de SSH.

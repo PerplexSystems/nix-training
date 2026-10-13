@@ -6,8 +6,8 @@
 | Attr | Type | Meaning |
 |---|---|---|
 | `name` | string | Gives `/nix/store/<hash>-<name>.drv` and output `/nix/store/<hash>-<name>[-<output>]` |
-| `system` | string | Where it can be built: `"x86_64-linux"`, or `builtins.currentSystem` |
-| `builder` | path/string | The executable to run: `"/bin/bash"`, `./builder.sh` (copied to the store), or `"${pkgs.python}/bin/python"` |
+| `system` | string | Where it can be built: e.g. `"x86_64-linux"`; pass it from the flake's per-system definition |
+| `builder` | path/string | An executable in the store, e.g. `"${pkgs.bash}/bin/bash"`; copying a script alone does not declare its interpreter |
 
 ## Optional attributes
 - `args`: a list of strings passed to the builder. Default `[ ]`.
@@ -37,22 +37,27 @@ This is how dependencies are wired up. Referring to another derivation (directly
 
 ## Minimal example
 ```nix
-derivation {
+{ bash, system }:
+builtins.derivation {
   name = "hello-txt";
-  system = builtins.currentSystem;
-  builder = "/bin/sh";
-  args = [ "-c" "echo hello > $out" ];
+  inherit system;
+  builder = "${bash}/bin/bash";
+  args = [ "-c" ''printf 'hello\n' > "$out"'' ];
 }
 ```
 ```sh
-nix-build hello.nix         # or: nix build -f hello.nix
-nix derivation show ./result   # inspect the .drv as JSON
+cd 00-raw-derivation
+nix derivation show         # inspect before realisation
+nix build -L
+cat result
 ```
+
+The runnable [raw derivation flake](00-raw-derivation/README.md) supplies Bash and `system` explicitly. `builtins.currentSystem` is unavailable during pure flake evaluation; a host `/bin/sh` is not a portable sandboxed builder.
 
 ## Evaluation → instantiation → realisation
 1. **Evaluate** the Nix expression → a derivation value.
-2. **Instantiate** → the `.drv` file is written to the store (`nix-instantiate`).
-3. **Realise** → the builder runs in a sandbox, or outputs are substituted (`nix-store --realise`, `nix build`).
+2. **Instantiate** → the `.drv` file is written to the store (`nix derivation show` exposes its description).
+3. **Realise** → the builder runs in a sandbox, or outputs are substituted (`nix build`).
 
 ## See also
 - [advanced-attributes.md](advanced-attributes.md): output checks, fixed-output and CA derivations
