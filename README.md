@@ -53,7 +53,7 @@ Nix runs on Linux, macOS and even Windows [Through NixOS-WSL](https://github.com
 
 ## Training VM
 
-Download the latest boot-tested [x86_64 or aarch64 qcow2 image](https://github.com/PerplexSystems/nix-training/releases/latest) from GitHub Releases. The [QEMU image workflow](https://github.com/PerplexSystems/nix-training/actions/workflows/qemu-image.yml) also provides both artifacts for each successful run (retained for up to 90 days). The latest release is updated only after both builds pass the image check and boot to a login prompt.
+Download the latest boot-tested [x86_64 or aarch64 qcow2 image](https://github.com/PerplexSystems/nix-training/releases/latest) from GitHub Releases. The [QEMU image workflow](https://github.com/PerplexSystems/nix-training/actions/workflows/qemu-image.yml) builds and validates both architectures on pull requests. On `main`, checked images are attached directly to a run-specific draft release; only after both jobs succeed and both assets are complete is the release published and marked latest. This workflow does not use Actions artifact storage. Failed or cancelled publishing runs can leave an unpublished draft; failed-job reruns reuse it, while full reruns create a new draft for their attempt.
 
 To build the same image locally on an x86_64 Linux host (with Nix):
 
