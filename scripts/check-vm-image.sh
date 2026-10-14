@@ -72,8 +72,10 @@ for ((attempt = 0; attempt < ssh_timeout; attempt++)); do
         -p "$ssh_port" \
         gambi@127.0.0.1 \
         'bash ~/nix-training/scripts/check-workshop.sh && printf "gambi\n" | sudo -S -p "" bash /home/gambi/nix-training/scripts/check-web-lab.sh' || {
-          echo "Offline workshop or web rollback checks failed." >&2
-          exit 1
+          status=$?
+          echo "Offline workshop or web rollback checks failed (SSH exit $status). VM console log:" >&2
+          cat "$boot_log" >&2
+          exit "$status"
         }
       echo "Offline workshop and web rollback checks succeeded."
       exit 0

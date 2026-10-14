@@ -35,5 +35,7 @@ The repository's image workflow additionally boots the **actual qcow2 image**, v
 
 These checks run outside the guest's interactive lesson. ARM CI without KVM uses QEMU emulation, so it can take longer than the native Linux integration test.
 
+After each switch, image acceptance waits up to 120 seconds for the expected HTTP heading. An active nginx unit alone is not a readiness signal. A failed check reports its phase, command and exit status, the last HTTP response or curl error, nginx status/journal, and the VM console log. Persistent HTTP failures still fail the run; rebuild and generation assertions are not retried.
+
 ---
 Source: <https://nix.dev/tutorials/nixos/integration-testing-using-virtual-machines.html>
