@@ -1,10 +1,11 @@
 # Deploying NixOS with Terraform
 
-> Terraform provisions the cloud resources (here an AWS instance booted from a NixOS AMI). The `deploy_nixos` module then pushes your `configuration.nix` on every `terraform apply`.
+> Terraform provisions cloud resources. Use the [flake deployment workflow](remote-deployment.md) for NixOS configuration updates. The older Terraform module walkthrough below is historical reference: its pinned provider/module versions and non-flake deployment entry point need adaptation before reuse.
 
 ## 1. Boot a NixOS instance
 ```sh
-nix-shell -p terraform
+# From the repository root, reuse the course's locked package collection.
+NIXPKGS_ALLOW_UNFREE=1 nix shell --impure --inputs-from ./00-getting-started nixpkgs#terraform
 terraform login        # Terraform Cloud as the state/lock backend (workspace execution mode: Local)
 ```
 ```hcl
@@ -43,8 +44,8 @@ terraform init && terraform apply
 ## 2. Deploy configuration changes
 ```nix
 # configuration.nix
-{ config, lib, pkgs, ... }: {
-  imports = [ <nixpkgs/nixos/modules/virtualisation/amazon-image.nix> ];
+{ modulesPath, ... }: {
+  imports = [ (modulesPath + "/virtualisation/amazon-image.nix") ];
   # add options here: https://search.nixos.org/options
 }
 ```

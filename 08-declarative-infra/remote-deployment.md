@@ -8,24 +8,34 @@
 - the local machine only needs Nix
 
 ## 1. Pinned tooling
-```sh
-nix-shell -p npins
-npins init
-npins add github nix-community disko
-npins add github nix-community nixos-anywhere
-```
+
+Extend a copy of the starter flake, keeping its nixpkgs lock. Add disko as an input and expose both the target and a tool-only shell:
+
 ```nix
-# shell.nix
-let
-  sources = import ./npins;
-  pkgs = import sources.nixpkgs {};
-in pkgs.mkShell {
-  nativeBuildInputs = with pkgs; [ npins nixos-anywhere nixos-rebuild ];
-  shellHook = ''
-    export NIX_PATH="nixpkgs=${sources.nixpkgs}:nixos-config=$PWD/configuration.nix"
-  '';
+# flake.nix (x86_64 Linux target and deployment workstation)
+{
+  inputs = {
+    nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
+    disko.url = "github:nix-community/disko";
+    disko.inputs.nixpkgs.follows = "nixpkgs";
+  };
+  outputs = { nixpkgs, disko, ... }:
+    let
+      system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
+    in {
+      nixosConfigurations.server = nixpkgs.lib.nixosSystem {
+        inherit system;
+        modules = [ disko.nixosModules.disko ./configuration.nix ];
+      };
+      devShells.${system}.default = pkgs.mkShellNoCC {
+        packages = [ pkgs.nixos-anywhere pkgs.nixos-rebuild ];
+      };
+    };
 }
 ```
+
+Run `nix flake lock` to add disko without updating the existing nixpkgs entry, then `nix develop`. Keep the resulting lock. This is an online deployment extension, not part of the preloaded guest lab. On another architecture, select the appropriate target and deployment-shell systems separately.
 
 ## 2. Declarative disk layout (`single-disk-layout.nix`)
 ```nix
@@ -50,11 +60,10 @@ From this spec, disko generates **both** the partitioning script **and** the Nix
 ## 3. System config
 ```nix
 { modulesPath, ... }:
-let diskDevice = "/dev/sda"; sources = import ./npins; in   # check with: ssh target lsblk
+let diskDevice = "/dev/sda"; in   # replace after checking: ssh target lsblk
 {
   imports = [
     (modulesPath + "/profiles/qemu-guest.nix")
-    (sources.disko + "/module.nix")
     ./single-disk-layout.nix
   ];
   disko.devices.disk.main.device = diskDevice;
@@ -68,17 +77,16 @@ let diskDevice = "/dev/sda"; sources = import ./npins; in   # check with: ssh ta
 ## 4. Test, deploy, update
 ```sh
 # full install test in a VM
-nix-build -E "((import <nixpkgs> {}).nixos [ ./configuration.nix ]).installTest"
+nixos-anywhere --flake .#server --vm-test
 
 # first install: partitions, formats, installs, reboots
-toplevel=$(nixos-rebuild build --no-flake)
-diskoScript=$(nix-build -E "((import <nixpkgs> {}).nixos [ ./configuration.nix ]).diskoScript")
-nixos-anywhere --store-paths "$diskoScript" "$toplevel" root@target-host
+nix build .#nixosConfigurations.server.config.system.build.toplevel
+nixos-anywhere --flake .#server --target-host root@target-host
 #   (password auth: export SSH_PASS=…, then add --env-password)
 
 # later updates: no nixos-anywhere needed
-npins update nixpkgs
-nixos-rebuild switch --no-flake --target-host root@target-host
+nix flake update nixpkgs
+nixos-rebuild switch --flake .#server --target-host root@target-host
 ```
 
 ## See also
@@ -88,3 +96,5 @@ nixos-rebuild switch --no-flake --target-host root@target-host
 
 ---
 Source: <https://nix.dev/tutorials/nixos/provisioning-remote-machines.html>
+
+Flake workflow: <https://nix-community.github.io/nixos-anywhere/quickstart.html>

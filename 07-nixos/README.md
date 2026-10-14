@@ -1,31 +1,27 @@
 # 07 · NixOS
 
-**NixOS** is a Linux distribution where the *entire system* (packages, `/etc`, services, users, bootloader) is built from one declarative Nix configuration. Every change is a new generation, so upgrades are atomic and rollbacks are one command (or one boot-menu entry) away.
+NixOS applies the same dependency model to a system: packages, `/etc`, services, users and boot configuration. A flake exposes systems through `nixosConfigurations.<name>`.
 
-**Prerequisites:** [06 · Nixpkgs](../06-nixpkgs/README.md); [05 · Flakes](../05-flakes/README.md) is recommended
+**Prerequisites:** [06 · Nixpkgs](../06-nixpkgs/README.md). Flakes have been the course interface since module 00.
+
+## Thirty-minute hands-on lab
+
+Use the standalone [web-server lab](web-server/README.md) inside the updated training image:
+
+1. Inspect its flake and imported modules.
+2. Switch to a system serving the static page from module 03.
+3. Change the page and switch again.
+4. Roll back and observe the original page.
+
+The image preloads the core sources and tools and supplies `nixos-rebuild`. Boot with at least 2 GiB RAM before starting the lab (`make run VM_MEMORY=2048`). The core package/shell exercises and this switch/rollback workflow are checked offline by the image workflow. Optional devenv and icat extensions are not preloaded.
 
 ## Reading order
-1. [configuration.md](configuration.md): `configuration.nix`, building and running it as a QEMU VM, `nixos-rebuild`
-2. [module-system.md](module-system.md): options, types, merging, `mkIf`, submodules (the engine behind NixOS)
-3. [vm-testing.md](vm-testing.md): multi-machine integration tests with `runNixOSTest`
 
-## Flake-based system (preview)
-```nix
-{
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.05";
-  outputs = { nixpkgs, ... }: {
-    nixosConfigurations.myhost = nixpkgs.lib.nixosSystem {
-      system = "x86_64-linux";
-      modules = [ ./configuration.nix ];
-    };
-  };
-}
-```
-```sh
-nixos-rebuild build-vm --flake .#myhost && ./result/bin/run-myhost-vm
-```
+1. [configuration.md](configuration.md): system outputs, building versus activation, and VM entry points.
+2. [module-system.md](module-system.md): options, types, merging and imports.
+3. [vm-testing.md](vm-testing.md): an optional two-machine service test using the same web module.
 
-**Next:** [08 · Declarative Infrastructure](../08-declarative-infra/README.md): deploy these configurations to real machines.
+**Next:** [08 · Declarative infrastructure](../08-declarative-infra/README.md): deploy a flake-based configuration to a real target.
 
 ---
 Sources:

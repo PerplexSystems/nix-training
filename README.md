@@ -61,12 +61,12 @@ To build the same image locally on an x86_64 Linux host (with Nix):
 nix build .#qemu-image
 ```
 
-The Makefile detects x86_64 or ARM64 hosts and provides the matching image, interactive QEMU boot, and automated boot, SSH, and sudo checks:
+The Makefile detects x86_64 or ARM64 hosts and provides the matching image, interactive QEMU boot, and automated boot, SSH, offline core-exercise and web rollback checks:
 
 ```sh
 make image
-make run
-make test
+make run VM_MEMORY=2048
+make test VM_MEMORY=2048
 ```
 
 On Linux, `make image` builds the matching NixOS image. On macOS, it downloads the matching image from the latest release; `make run` needs QEMU, while `make test` also needs Nix. `make run` prints the guest login (`gambi` / `gambi`), forwards SSH to `127.0.0.1:2222`, and discards guest changes on exit. `make test` uses port `2223`, so both can run at once. Override `VM_SSH_PORT`, `TEST_SSH_PORT`, or `VM_MEMORY` on the `make` command line if needed. QEMU boots the image with UEFI firmware on both architectures; set `VM_FIRMWARE` to a firmware file if QEMU cannot find `edk2-x86_64-code.fd` or `edk2-aarch64-code.fd` in its data directory. `make vm` builds the local VM launcher on Linux.
@@ -86,7 +86,7 @@ Run a downloaded file directly with QEMU, or use `make run` to select the correc
 qemu-system-x86_64 -m 1024 -machine q35 -drive if=pflash,format=raw,readonly=on,file=/path/to/edk2-x86_64-code.fd -drive file=nix-training-x86_64.qcow2,format=qcow2,if=virtio -nic user,hostfwd=tcp:127.0.0.1:2222-:22 -nographic
 ```
 
-Log in on the console as `gambi` with password `gambi`, or connect with `ssh -p 2222 gambi@127.0.0.1`. The guest enables `nix-command` and `flakes`, so commands such as `nix flake show <flake-ref>` work inside it (remote flake inputs need network access). You can also add this to `~/.ssh/config`:
+Log in on the console as `gambi` with password `gambi`, or connect with `ssh -p 2222 gambi@127.0.0.1`. The updated image creates a writable `~/nix-training` workspace and preloads the pinned nixpkgs source, core exercise tools, Hello's compiler environment and both specified web-lab system versions. Start with `cd ~/nix-training/00-getting-started`. Keep the supplied locks and use at least 2 GiB RAM for the NixOS lab; optional devenv and icat need additional downloads. The guest enables `nix-command` and `flakes`. You can also add this to `~/.ssh/config`:
 
 ```
 Host gambiconf

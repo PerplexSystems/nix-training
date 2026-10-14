@@ -19,7 +19,7 @@
 }
 ```
 ```sh
-nixos-rebuild switch --no-flake --target-host root@cache   # nix-serve will crash-loop until the key exists
+nixos-rebuild switch --flake .#cache --target-host root@cache   # import binary-cache.nix in this host's modules
 ```
 
 ## 2. Signing keys
@@ -39,7 +39,10 @@ nix.settings = {
 ## 3. Verify
 ```sh
 curl http://cache/nix-cache-info           # StoreDir / WantMassQuery / Priority
-hash=$(nix-build '<nixpkgs>' -A pkgs.hello | awk -F/ '{print $4}' | awk -F- '{print $1}')
+# On the cache host, from the starter exercise with its supplied lock:
+path=$(nix build --no-link --print-out-paths)
+store_name=${path##*/}
+hash=${store_name%%-*}
 curl "http://cache/$hash.narinfo" | grep "Sig: "   # must show your key name
 ```
 

@@ -1,65 +1,47 @@
-# NixOS Configuration & Virtual Machines
+# System configuration and VMs
 
-> A NixOS system is **one declarative configuration** (a module) covering packages, services, users, and boot. You can build it into a QEMU VM and try it without touching your machine.
+The [complete web lab](web-server/README.md) is the primary example. Its flake exposes `web-lab-x86_64` and `web-lab-aarch64` with `nixpkgs.lib.nixosSystem` and imports `configuration.nix`.
 
-## A minimal `configuration.nix`
-```nix
-{ config, pkgs, ... }:
-{
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
+## Build, then activate
 
-  users.users.alice = {
-    isNormalUser = true;
-    extraGroups = [ "wheel" ];      # sudo
-    initialPassword = "test";       # demo only! use hashedPassword / SSH keys for real
-  };
+From the lab directory, on a matching Linux builder:
 
-  environment.systemPackages = with pkgs; [ cowsay lolcat ];
-
-  system.stateVersion = "24.05";    # set once at install; do NOT bump casually
-}
-```
-The file is a **NixOS module**: a function taking `{ config, pkgs, lib, … }` and returning option definitions. See [module-system.md](module-system.md).
-
-## Build & run as a VM
 ```sh
-nix-build '<nixpkgs/nixos>' -A vm \
-  -I nixpkgs=channel:nixos-24.05 \
-  -I nixos-config=./configuration.nix
-
-QEMU_KERNEL_PARAMS=console=ttyS0 ./result/bin/run-nixos-vm -nographic; reset
-# log in as alice/test … `sudo poweroff` to exit (or `sudo pkill qemu` from another terminal)
+host="web-lab-$(uname -m)"
+nix eval ".#nixosConfigurations.$host.config.services.nginx.enable"
+nix build ".#nixosConfigurations.$host.config.system.build.toplevel"
 ```
-- `<nixpkgs/nixos>` is NixOS's entry point. `-A vm` picks the VM builder, and `-I nixos-config=` supplies your module.
-- ⚠️ The VM keeps its state in **`nixos.qcow2`** in the current directory. Delete it after changing the config, or old state (like passwords) persists.
 
-## Desktop VMs
-```nix
-services.xserver.enable = true;
-services.xserver.displayManager.gdm.enable = true;
-services.xserver.desktopManager.gnome.enable = true;   # or: programs.sway.enable = true;
-```
-Run it without `-nographic` to get a window. Sway may need a different display device:
-```nix
-imports = [ <nixpkgs/nixos/modules/virtualisation/qemu-vm.nix> ];
-virtualisation.qemu.options = [ "-device virtio-vga" ];
-```
-Tip: `nixos-generate-config --dir ./` writes a starter config.
+This builds a system closure without activating it. **Inside the training guest**, use:
 
-## On a real machine
 ```sh
-sudo nixos-rebuild switch                    # build + activate + make boot default
-sudo nixos-rebuild test | boot | build-vm    # variants
-sudo nixos-rebuild switch --flake .#myhost   # from a flake's nixosConfigurations.myhost
-sudo nixos-rebuild switch --rollback
+sudo nixos-rebuild switch --offline --flake ".#$host"
+sudo nixos-rebuild switch --rollback --flake ".#$host"
 ```
-Each rebuild creates a new **system generation**, the same profile mechanism as in [../02-nix-store/profiles-and-gc.md](../02-nix-store/profiles-and-gc.md). Old generations show up in the boot menu.
 
-## See also
-- [module-system.md](module-system.md)
-- [vm-testing.md](vm-testing.md)
-- Options search: <https://search.nixos.org/options>
+| Action | Effect |
+|---|---|
+| `build` | Build only |
+| `test` | Activate temporarily without selecting a new boot default |
+| `switch` | Activate and select the system generation for future boots |
+| `boot` | Select a generation for the next boot, without activating it now |
+
+Rollback selects a previous system configuration; it does not restore arbitrary mutable application data or your working tree.
+
+## Build an interactive VM
+
+The repository root exposes separate VM configurations with QEMU's VM module and the same guest settings:
+
+```sh
+nix build .#nixosConfigurations.training-vm.config.system.build.vm --out-link result-vm
+QEMU_KERNEL_PARAMS=console=ttyS0 ./result-vm/bin/run-nix-training-vm -nographic
+```
+
+On ARM64 Linux use `training-vm-aarch64` and `console=ttyAMA0`. The launcher shares the host store and writes a persistent guest disk in the working directory. It is an instructor exploration tool; the downloadable qcow2 image supplies the standalone store and offline lab workspace.
+
+For the prepared image, follow the root README's `make run` workflow. It works with QEMU on macOS as well as Linux and discards guest changes on exit. Avoid nesting another VM inside the training guest during the timed lab.
+
+The lab's disk module is for the prepared guest's labels and UEFI layout. A real host needs its own hardware, disk and access configuration. Keep `system.stateVersion` at the installed compatibility baseline; update nixpkgs through the lock file.
 
 ---
 Source: <https://nix.dev/tutorials/nixos/nixos-configuration-on-vm.html>

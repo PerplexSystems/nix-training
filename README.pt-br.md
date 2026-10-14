@@ -30,6 +30,8 @@ Os textos dos módulos estão em inglês.
 
 ## VM do treinamento
 
-As [releases](https://github.com/PerplexSystems/nix-training/releases/latest) oferecem imagens qcow2 para x86_64 e ARM64. O comando `make run` seleciona a arquitetura, inicia a VM e encaminha SSH para `127.0.0.1:2222`. Usuário e senha: `gambi` / `gambi`. As alterações da VM são descartadas ao sair.
+As [releases](https://github.com/PerplexSystems/nix-training/releases/latest) oferecem imagens qcow2 para x86_64 e ARM64. O comando `make run VM_MEMORY=2048` seleciona a arquitetura, inicia a VM com 2 GiB de RAM e encaminha SSH para `127.0.0.1:2222`. Usuário e senha: `gambi` / `gambi`. As alterações da VM são descartadas ao sair.
+
+A imagem atualizada inclui um diretório editável `~/nix-training`, o nixpkgs fixado, as dependências dos exercícios principais e as ferramentas de rebuild. Comece com `cd ~/nix-training/00-getting-started`. Os exemplos opcionais de devenv e icat exigem downloads adicionais. `make test VM_MEMORY=2048` verifica os exercícios principais offline e o ciclo de switch/rollback do servidor web.
 
 Consulte [Training VM](README.md#training-vm) para os comandos de construção, requisitos do QEMU e configuração de SSH.
