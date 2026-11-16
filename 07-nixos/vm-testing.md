@@ -1,76 +1,41 @@
-# Integration Testing with NixOS VMs
+# Integration testing with NixOS VMs
 
-> `pkgs.testers.runNixOSTest` boots one or more NixOS VMs from declarative configs and drives them with a Python script. The tests are reproducible, cacheable, and CI-friendly (given KVM).
+The web-server flake includes an optional **two-machine test**, separate from the thirty-minute hands-on lab. `testers.runNixOSTest` boots a server using the same `web-server.nix` module and a client that requests the page through the virtual network.
 
-## Pattern
-```nix
-let
-  nixpkgs = fetchTarball "https://github.com/NixOS/nixpkgs/tarball/nixos-23.11";
-  pkgs = import nixpkgs { config = {}; overlays = []; };
-in
-pkgs.testers.runNixOSTest {
-  name = "minimal-test";
+From `web-server/`, on a matching Linux builder with KVM:
 
-  nodes.machine = { config, pkgs, ... }: {
-    users.users.alice = {
-      isNormalUser = true;
-      extraGroups = [ "wheel" ];
-      packages = with pkgs; [ firefox tree ];
-    };
-    system.stateVersion = "23.11";
-  };
-
-  testScript = ''
-    machine.wait_for_unit("default.target")
-    machine.succeed("su -- alice -c 'which firefox'")
-    machine.fail("su -- root -c 'which firefox'")
-  '';
-}
-```
 ```sh
-nix-build minimal-test.nix
+nix flake check -L
 ```
-- `name`: the test name
-- `nodes.<name>`: a NixOS module per VM. In Python, the node name becomes an object (`machine`, `server`, …).
-- `testScript`: Python code with root access to every node. It can also be a function `{ nodes, ... }: ''…''`.
 
-## Multi-machine example
-```nix
-nodes.server = { ... }: {
-  networking.firewall.allowedTCPPorts = [ 80 ];
-  services.nginx = { enable = true; virtualHosts."server" = {}; };
-};
-nodes.client = { pkgs, ... }: { environment.systemPackages = [ pkgs.curl ]; };
-testScript = ''
-  server.wait_for_unit("default.target")
-  client.wait_for_unit("default.target")
-  client.succeed("curl http://server/ | grep -o \"Welcome to nginx!\"")
-'';
-```
-Nodes reach each other by name on a virtual network.
+The complete [test.nix](web-server/test.nix) waits for nginx and port 80, then checks the actual HTML from the client. This exercises the service, document root and firewall together, rather than merely checking that a process exists.
 
-## Interactive debugging
+## Interactive driver
+
+On x86_64 Linux:
+
 ```sh
-$(nix-build -A driverInteractive minimal-test.nix)/bin/nixos-test-driver
->>> start_all()            # or machine.start()
->>> test_script()          # run the whole script
->>> machine.shell_interact()
+nix build .#checks.x86_64-linux.web.driverInteractive --out-link result-driver
+./result-driver/bin/nixos-test-driver
 ```
 
-## Re-running a passing test
-Results are cached in the store, so an unchanged test won't run again. To force a re-run:
-```sh
-result=$(readlink -f ./result) rm ./result && nix-store --delete $result
+Use `checks.aarch64-linux.web.driverInteractive` on ARM64 Linux. At the Python prompt:
+
+```python
+start_all()
+test_script()
+server.shell_interact()
 ```
-(`nix-store --delete ./result` fails because the `result` symlink is itself a GC root.)
 
-## Notes
-- CI needs hardware virtualization (KVM). Many hosted runners don't have it, but there are workarounds.
-- nixpkgs' own `nixos/tests/` directory is a large collection of examples.
+Successful test derivations are cached. To rerun the same test, `nix build .#checks.x86_64-linux.web --rebuild -L` rebuilds the test output; changing its script also produces a new derivation.
 
-## See also
-- [configuration.md](configuration.md), [module-system.md](module-system.md)
-- [../05-flakes/flake-schema.md](../05-flakes/flake-schema.md): expose tests as `checks.<system>.*`
+## Image acceptance checks
+
+The repository's image workflow additionally boots the **actual qcow2 image**, verifies login and sudo, runs the core package and shell exercises offline, switches to two versions of the web configuration, and rolls back. See `scripts/check-vm-image.sh`, `scripts/check-workshop.sh` and `scripts/check-web-lab.sh`.
+
+These checks run outside the guest's interactive lesson. ARM CI without KVM uses QEMU emulation, so it can take longer than the native Linux integration test.
+
+After each switch, image acceptance waits up to 120 seconds for the expected HTTP heading. An active nginx unit alone is not a readiness signal. A failed check reports its phase, command and exit status, the last HTTP response or curl error, nginx status/journal, and the VM console log. Persistent HTTP failures still fail the run; rebuild and generation assertions are not retried.
 
 ---
 Source: <https://nix.dev/tutorials/nixos/integration-testing-using-virtual-machines.html>

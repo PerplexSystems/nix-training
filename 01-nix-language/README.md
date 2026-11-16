@@ -11,6 +11,8 @@ The Nix language exists to create and compose **derivations**, which are precise
 
 ## Reading Order
 
+**Prerequisite:** [00 · Getting started](../00-getting-started/README.md). Keep its `flake.nix` open: `inputs` is an attribute set, `outputs` is a function, and `forAllSystems` applies another function to each supported system. You can use the supplied scaffold while learning these pieces.
+
 1. [types.md](types.md): the ten value types, and why paths are special
 2. [syntax.md](syntax.md): literals, sets, `let`/`inherit`, functions, `if`/`assert`/`with`, and identifiers
 3. [operators.md](operators.md): the precedence table, `//`, `?`, and `+` on paths and strings
@@ -30,7 +32,7 @@ x: x + 1     x: y: x + y     { a, b ? 2, ... }@args: a + b
 import ./foo.nix             map (x: x * 2) [ 1 2 3 ]
 ```
 
-Try everything interactively with `nix repl`.
+Try expressions interactively with `nix repl`. From `00-getting-started/`, use `:lf .` to load the locked flake, then inspect `inputs.nixpkgs` and `outputs.packages`. Lookup paths such as `<nixpkgs>` are language reference material; the exercises resolve dependencies through flake inputs.
 
 **Next:** [02 · The Nix Store](../02-nix-store/README.md). Once you know the language, see where its values end up.
 

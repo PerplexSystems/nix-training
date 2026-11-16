@@ -64,3 +64,10 @@ result-*
 
 # Ignore NixOS interactive test driver history
 **/.nixos-test-history
+
+# Writable development-environment state and rendered workspace pages
+.devenv/
+/04-shells/*/index.html
+
+# Python regression-test bytecode
+__pycache__/

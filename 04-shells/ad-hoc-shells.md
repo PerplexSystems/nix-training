@@ -1,44 +1,28 @@
-# Ad hoc Shell Environments
+# Ad hoc tools with `nix shell`
 
-> `nix-shell -p pkg…` gives you a temporary shell with any packaged program, and nothing is installed permanently. Pin nixpkgs with `-I` to make it reproducible.
+For a temporary tool, use `nix shell`. It adds executables to `PATH`; it does not run a development shell's activation hook or provide a package's complete build environment.
 
-## Key concepts
-- Programs are available **only inside** the shell. After `exit` or Ctrl-D they're gone from your `PATH`, though they stay cached in the store until GC.
-- Find package names at <https://search.nixos.org>. The package name can differ from the binary name, e.g. `nvim` comes from `neovim`.
-- Shells nest. Running `nix-shell -p python3` inside another shell *adds* to the environment.
+From an exercise flake with a locked nixpkgs input:
 
-## Examples
 ```sh
-nix-shell -p cowsay lolcat              # interactive shell
-nix-shell -p cowsay --run "cowsay Nix"  # run one command and exit
-nix-shell -p hello --run hello          # no quotes needed for a bare program name
-nix-shell -p git neovim nodejs          # several tools at once
-which git   # → /nix/store/…-git-2.38.3/bin/git
+nix shell --inputs-from . nixpkgs#jq --command jq --version
 ```
 
-## Towards reproducibility
-```sh
-nix-shell -p git --run "git --version" --pure \
-  -I nixpkgs=https://github.com/NixOS/nixpkgs/tarball/2a601aafdc5605a5133a2ca506a34a3a73377247
-```
-- `--run CMD` runs a non-interactive command, then exits.
-- `--pure` clears most of the environment (it keeps `HOME`, `USER`, `DISPLAY`, …), so only Nix-provided tools are visible. It's great for one-liners but annoying for development, since your editor disappears.
-- `-I nixpkgs=<tarball>` pins **exactly** which nixpkgs revision supplies the packages.
+`--inputs-from .` makes the indirect `nixpkgs` reference use this flake's input. In contrast:
 
-## New CLI equivalents (flakes)
 ```sh
-nix shell nixpkgs#cowsay nixpkgs#lolcat   # like nix-shell -p (but no stdenv setup)
-nix run nixpkgs#hello                     # like --run for a package's main program
+nix shell nixpkgs#jq
 ```
 
-## Gotchas
-- Without pinning, the same command gives different versions on different machines, depending on the local channel.
-- Free space afterwards with `nix-collect-garbage`.
+uses the registry's nixpkgs resolution, which need not match the exercise lock and may download a different package set.
 
-## See also
-- [declarative-shells.md](declarative-shells.md): put this in a file
-- [nix-shell-vs-nix-develop.md](nix-shell-vs-nix-develop.md)
-- [../01-nix-language/scope.md](../01-nix-language/scope.md): how `-I` and `NIX_PATH` work
+For a repeatable project environment, put its tools in `devShells` and use `nix develop`. For a one-off executable, `nix run` can build and launch it without opening a shell.
+
+## Legacy equivalent
+
+You may encounter `nix-shell -p jq` in older documentation. It uses the lookup-path package set rather than this exercise's flake inputs. We use the flake CLI for the course's main workflow.
 
 ---
-Source: <https://nix.dev/tutorials/first-steps/ad-hoc-shell-environments.html>
+Sources:
+- <https://nix.dev/manual/nix/2.34/command-ref/new-cli/nix3-shell.html>
+- <https://nix.dev/manual/nix/2.34/command-ref/new-cli/nix3-flake.html>

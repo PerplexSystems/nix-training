@@ -20,7 +20,7 @@ esac
 
 qemu_args=(
   -m "$memory"
-  -nic "user,hostfwd=tcp:127.0.0.1:${ssh_port}-:22"
+  -nic "user,restrict=${VM_RESTRICT_NETWORK:-off},hostfwd=tcp:127.0.0.1:${ssh_port}-:22"
   -drive "file=$image,format=qcow2,if=virtio,snapshot=on"
 )
 
@@ -51,7 +51,7 @@ if [[ $arch == aarch64 ]]; then
     -cpu "$arm_cpu"
     -bios "${VM_FIRMWARE:-edk2-aarch64-code.fd}"
   )
-  qemu=qemu-system-aarch64
+  qemu="qemu-system-aarch64"
 else
   # QEMU's bundled x86_64 EDK2 image is too large for -bios, so attach it
   # as a read-only pflash device instead.
@@ -64,7 +64,7 @@ else
     -machine "q35,accel=$accel"
     -drive "if=pflash,format=raw,readonly=on,file=$firmware"
   )
-  qemu=qemu-system-x86_64
+  qemu="qemu-system-x86_64"
 fi
 
 if [[ ${VM_HEADLESS:-0} == 1 ]]; then

@@ -32,25 +32,28 @@ Nix runs on Linux, macOS and even Windows [Through NixOS-WSL](https://github.com
 
 | # | Module | You'll learn |
 |---|---|---|
+| 00 | [Getting started](00-getting-started/README.md) | run a flake, build a package, inspect its locked inputs |
 | 01 | [Nix Language](01-nix-language/README.md) | types, syntax, operators, scoping, strings and context, builtins |
 | 02 | [Nix Store](02-nix-store/README.md) | file system objects, store objects and paths, store types, profiles, GC, substituters |
-| 03 | [Derivations](03-derivations/README.md) | `derivation`, advanced attributes, IFD, remote builds, debugging |
-| 04 | [Shells](04-shells/README.md) | `nix-shell -p`, `shell.nix`, `nix develop`, shebang scripts |
-| 05 | [Flakes](05-flakes/README.md) | `flake.nix`, inputs/outputs, `flake.lock`, flakerefs, the new CLI |
+| 03 | [Derivations](03-derivations/README.md) | build a raw derivation, GNU Hello and a static page; debug builds |
+| 04 | [Development shells](04-shells/README.md) | `devShells`, `nix develop`, lightweight tools and package build environments |
+| 05 | [Flakes in depth](05-flakes/README.md) | compose flakes, align inputs, update locks, expose checks |
 | 06 | [Nixpkgs](06-nixpkgs/README.md) | `callPackage`, packaging, `stdenv`, overrides and overlays |
 | 07 | [NixOS](07-nixos/README.md) | system configuration, VMs, the module system, VM integration tests |
 | 08 | [Declarative Infra](08-declarative-infra/README.md) | nixos-anywhere + disko, Terraform, running a binary cache |
 
 ## How to use this repo
 
-- Work through the modules **in order**. Each README gives a reading order for its notes and links to the next module.
+- Start at **00** and work through the modules in order. Flakes are the course's interface from the first exercise; module 05 explores them in depth.
+- Each runnable exercise has a standalone `flake.nix` and `flake.lock`. Run its commands **inside its directory**. The root flake maintains this repository and builds the training VM.
+- Keep the supplied locks during the workshop. Examples share the root nixpkgs source and revision so cached dependencies can be reused. This pin supports x86_64 Linux, ARM64 Linux and Apple Silicon macOS; Intel Mac participants use the x86_64 guest.
 - Every note ends with the upstream **Source** links. The notes are condensed summaries, and the manual remains the authority.
 - Nix manual pages are cited at version **2.34**.
-- Try the examples in `nix repl` or a scratch directory as you go.
+- Use `nix build`, `nix run`, `nix develop` and `nix repl` (`:lf .`) as you go. Traditional commands appear only where they help explain an existing interface or inspect low-level state.
 
 ## Training VM
 
-Download the latest boot-tested [x86_64 or aarch64 qcow2 image](https://github.com/PerplexSystems/nix-training/releases/latest) from GitHub Releases. The [QEMU image workflow](https://github.com/PerplexSystems/nix-training/actions/workflows/qemu-image.yml) also provides both artifacts for each successful run (retained for up to 90 days). The latest release is updated only after both builds pass the image check and boot to a login prompt.
+Download the latest boot-tested [x86_64 or aarch64 qcow2 image](https://github.com/PerplexSystems/nix-training/releases/latest) from GitHub Releases. The [QEMU image workflow](https://github.com/PerplexSystems/nix-training/actions/workflows/qemu-image.yml) builds and validates both architectures on pull requests. On `main`, checked images are attached directly to a run-specific draft release; only after both jobs succeed and both assets are complete is the release published and marked latest. This workflow does not use Actions artifact storage. Failed or cancelled publishing runs can leave an unpublished draft; failed-job reruns reuse it, while full reruns create a new draft for their attempt.
 
 To build the same image locally on an x86_64 Linux host (with Nix):
 
@@ -58,12 +61,12 @@ To build the same image locally on an x86_64 Linux host (with Nix):
 nix build .#qemu-image
 ```
 
-The Makefile detects x86_64 or ARM64 hosts and provides the matching image, interactive QEMU boot, and automated boot, SSH, and sudo checks:
+The Makefile detects x86_64 or ARM64 hosts and provides the matching image, interactive QEMU boot, and automated boot, SSH, offline core-exercise and web rollback checks:
 
 ```sh
 make image
-make run
-make test
+make run VM_MEMORY=2048
+make test VM_MEMORY=2048
 ```
 
 On Linux, `make image` builds the matching NixOS image. On macOS, it downloads the matching image from the latest release; `make run` needs QEMU, while `make test` also needs Nix. `make run` prints the guest login (`gambi` / `gambi`), forwards SSH to `127.0.0.1:2222`, and discards guest changes on exit. `make test` uses port `2223`, so both can run at once. Override `VM_SSH_PORT`, `TEST_SSH_PORT`, or `VM_MEMORY` on the `make` command line if needed. QEMU boots the image with UEFI firmware on both architectures; set `VM_FIRMWARE` to a firmware file if QEMU cannot find `edk2-x86_64-code.fd` or `edk2-aarch64-code.fd` in its data directory. `make vm` builds the local VM launcher on Linux.
@@ -83,7 +86,7 @@ Run a downloaded file directly with QEMU, or use `make run` to select the correc
 qemu-system-x86_64 -m 1024 -machine q35 -drive if=pflash,format=raw,readonly=on,file=/path/to/edk2-x86_64-code.fd -drive file=nix-training-x86_64.qcow2,format=qcow2,if=virtio -nic user,hostfwd=tcp:127.0.0.1:2222-:22 -nographic
 ```
 
-Log in on the console as `gambi` with password `gambi`, or connect with `ssh -p 2222 gambi@127.0.0.1`. The guest enables `nix-command` and `flakes`, so commands such as `nix flake show <flake-ref>` work inside it (remote flake inputs need network access). You can also add this to `~/.ssh/config`:
+Log in on the console as `gambi` with password `gambi`, or connect with `ssh -p 2222 gambi@127.0.0.1`. The updated image creates a writable `~/nix-training` workspace and preloads the pinned nixpkgs source, core exercise tools, Hello's compiler environment and both specified web-lab system versions. Start with `cd ~/nix-training/00-getting-started`. Keep the supplied locks and use at least 2 GiB RAM for the NixOS lab; optional devenv and icat need additional downloads. The guest enables `nix-command` and `flakes`. You can also add this to `~/.ssh/config`:
 
 ```
 Host gambiconf

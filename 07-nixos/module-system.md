@@ -30,14 +30,16 @@
 If a module has no `options`, you can drop the `config = { … }` wrapper and write the definitions at the top level. NixOS's `configuration.nix` does exactly this.
 
 ## Evaluating
-```nix
-# eval.nix
-let pkgs = import <nixpkgs> { }; in
-pkgs.lib.evalModules { modules = [ ./default.nix ]; }
-```
+
+Inspect the evaluated real modules from the web-lab directory:
+
 ```sh
-nix-instantiate --eval eval.nix -A config.scripts.output
+host="web-lab-$(uname -m)"
+nix eval ".#nixosConfigurations.$host.config.services.nginx.enable"
+nix eval --raw ".#nixosConfigurations.$host.options.services.nginx.enable.type.description"
 ```
+
+The first reads a merged value; the second reads the declared type. For a standalone module experiment, use `nixpkgs.lib.evalModules { modules = [ ./example.nix ]; }` inside a flake's outputs function, with `lib` from the locked nixpkgs input.
 
 ## Key ideas
 - **Type checking:** a bad definition fails with a precise error, e.g. `A definition for option 'scripts.output' is not of type 'strings concatenated with "\n"'`.

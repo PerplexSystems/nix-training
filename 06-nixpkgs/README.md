@@ -6,7 +6,7 @@
 
 ## Reading order
 1. [callpackage.md](callpackage.md): recipes as functions, automatic arguments, `callPackageWith`
-2. [packaging.md](packaging.md): a guided walkthrough that packages `hello` and `icat`, with the typical errors
+2. [packaging.md](packaging.md): refactor module 03's Hello wrapper, then build the optional standalone [icat flake](icat/README.md) and diagnose missing dependencies
 3. [stdenv.md](stdenv.md): `mkDerivation`, phases and hooks, `nativeBuildInputs` vs `buildInputs`, `finalAttrs`
 4. [overrides-and-overlays.md](overrides-and-overlays.md): `override` / `overrideAttrs` / overlays (`final` vs `prev`)
 

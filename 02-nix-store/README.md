@@ -4,6 +4,20 @@ The Nix store is an abstraction for **immutable file system data that can depend
 
 **Prerequisite:** [01 · The Nix Language](../01-nix-language/README.md)
 
+## Inspect something you already built
+
+From `00-getting-started/`:
+
+```sh
+nix build
+readlink result
+nix path-info --closure-size ./result
+nix store ls ./result/bin
+nix-store --query --references ./result
+```
+
+The result is immutable and references other store objects. The `nix-store` query is a low-level inspection tool; builds and dependency selection throughout this course use the flake CLI. Do not collect the workshop's preloaded dependencies while following the exercises.
+
 ## Reading order
 The store model, bottom-up:
 1. [file-system-objects.md](file-system-objects.md): files, directories, and symlinks; flat vs NAR hashing

@@ -12,9 +12,10 @@ nix log /nix/store/…-pkg.drv          # the log of a past build
 
 ## 2. Explore with `nix repl`
 ```sh
-nix repl -f '<nixpkgs>'     # needs NIX_PATH
-nix repl -f flake:nixpkgs   # works without NIX_PATH
+nix repl
+# At the prompt: :lf .
 ```
+Start in an exercise directory. `:lf .` loads that exercise's locked inputs and outputs, without a channel or registry lookup.
 Useful REPL commands:
 
 | Cmd | Does |

@@ -11,7 +11,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Create draft release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish-vm-release.sh prepare
+
   build:
+    needs: prepare
+    # PRs and non-main manual runs validate images without creating a release.
+    # The status check allows builds to proceed when prepare was skipped.
+    if: ${{ !cancelled() && (needs.prepare.result == 'success' || needs.prepare.result == 'skipped') }}
     strategy:
       fail-fast: false
       matrix:
@@ -28,9 +47,11 @@ jobs:
             ssh_timeout: 180
     runs-on: ${{ matrix.runner }}
     permissions:
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v6
+      - name: Test CI scripts
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
       - uses: cachix/install-nix-action@v31
       - name: Enable unprivileged user namespaces
         run: |
@@ -45,41 +66,31 @@ jobs:
           gc-max-store-size-linux: 4G
       - name: Build image
         run: nix build .#qemu-image --out-link result
-      - name: Check image, boot, and SSH login
+      - name: Check image, offline exercises, and web rollback
         env:
           VM_ARCH: ${{ matrix.arch }}
           VM_BOOT_TIMEOUT: ${{ matrix.boot_timeout }}
           VM_SSH_TIMEOUT: ${{ matrix.ssh_timeout }}
+          VM_MEMORY: 2048
         run: nix develop .#ci --command bash scripts/check-vm-image.sh result/nix-training-${{ matrix.arch }}.qcow2
-      - uses: actions/upload-artifact@v4
-        with:
-          name: nix-training-${{ matrix.arch }}
-          path: result/nix-training-${{ matrix.arch }}.qcow2
-          if-no-files-found: error
-          retention-days: 90
-          compression-level: 0
+      - name: Attach checked image to draft release
+        if: needs.prepare.result == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+          VM_ARCH: ${{ matrix.arch }}
+        run: bash scripts/publish-vm-release.sh upload "$RELEASE_TAG" "$VM_ARCH" "result/nix-training-$VM_ARCH.qcow2"
 
   publish:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    needs: build
+    if: needs.prepare.result == 'success'
+    needs: [prepare, build]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
-      actions: read
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: nix-training-*
-          path: image
-          merge-multiple: true
+      - uses: actions/checkout@v6
       - name: Publish latest working image
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "vm-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
-            image/nix-training-*.qcow2 \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --title "Nix training QEMU image" \
-            --notes "Built and boot-tested from commit $GITHUB_SHA. Login: gambi / gambi. Nix flakes enabled." \
-            --latest
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+        run: bash scripts/publish-vm-release.sh publish "$RELEASE_TAG"
