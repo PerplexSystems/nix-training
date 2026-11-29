@@ -1,4 +1,4 @@
-# Package and check a static site - 20 minutes
+# Package and check a static site
 
 ```sh
 nix build -L

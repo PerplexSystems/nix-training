@@ -1,4 +1,4 @@
-# A raw derivation - 10 minutes
+# A raw derivation
 
 From this directory:
 
