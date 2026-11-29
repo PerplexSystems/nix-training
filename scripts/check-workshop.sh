@@ -57,6 +57,15 @@ grep -F '<h1>Hello, Gambiconf!</h1>' "$site/index.html"
 )
 
 (
+  cd "$repo/05-flakes/composition"
+  nix flake check --offline -L
+  nix run --offline | grep -F '<h1>Hello, Gambiconf!</h1>'
+)
+
+icat=$(build 06-nixpkgs/icat)
+test -x "$icat/bin/icat"
+
+(
   cd "$repo/04-shells/plain-flake-shell"
   # shellcheck disable=SC2016 # Expand these variables inside the development shell.
   nix develop --offline --command bash -c '
@@ -69,4 +78,4 @@ grep -F '<h1>Hello, Gambiconf!</h1>' "$site/index.html"
 nix develop --offline "$repo/03-derivations/01-gnu-hello#hello" \
   --command bash -c 'command -v cc && command -v make'
 
-echo 'Core language, edited package, check, and development-shell exercises passed offline.'
+echo 'Core and optional package, check, and development-shell exercises passed offline.'

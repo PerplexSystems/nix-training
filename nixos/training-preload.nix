@@ -27,6 +27,24 @@ let
         grep -F '<h1>Hello, Gambiconf!</h1>' ${site}/index.html
         touch "$out"
       '';
+  compositionApp = pkgs.writeShellApplication {
+    name = "show-site";
+    runtimeInputs = [ pkgs.coreutils ];
+    text = "cat ${site}/index.html";
+  };
+  compositionCheck =
+    pkgs.runCommand "check-training-page"
+      {
+        nativeBuildInputs = [ pkgs.gnugrep ];
+      }
+      ''
+        grep -F '<h1>Hello, Gambiconf!</h1>' ${site}/index.html
+        touch "$out"
+      '';
+  icat = pkgs.callPackage ../06-nixpkgs/icat/icat.nix { };
+  # Retain icat's source and compiler environment so the optional dependency
+  # debugging exercise can create new derivations without network access.
+  icatEnvironment = pkgs.mkShell { inputsFrom = [ icat ]; };
   webSystem = nixpkgs.lib.nixosSystem {
     inherit system;
     modules = [ ../07-nixos/web-server/configuration.nix ];
@@ -108,6 +126,11 @@ in
     greeting
     site
     siteContentCheck
+    compositionApp
+    compositionCheck
+    icat
+    icat.src
+    icatEnvironment
     webSystem.config.system.build.toplevel
     webSystemV2.config.system.build.toplevel
   ];

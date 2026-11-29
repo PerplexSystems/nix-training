@@ -29,7 +29,11 @@
         inputs.devenv.flakeModule
         inputs.treefmt-nix.flakeModule
       ];
-      systems = nixpkgs.lib.systems.flakeExposed;
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+        "aarch64-darwin"
+      ];
 
       flake.nixosConfigurations =
         let

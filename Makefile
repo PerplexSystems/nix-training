@@ -21,14 +21,18 @@ $(error Unsupported host OS: $(HOST_OS))
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help image vm run test
+.PHONY: help tutorials image vm run test
 
 help:
 	@printf '%s\n' \
+		'make tutorials  Build and check every native tutorial output' \
 		'make image  Build or download the $(VM_ARCH) qcow2 image' \
 		'make vm     Build the NixOS VM launcher (Linux only)' \
 		'make run    Boot the image in disposable QEMU state (SSH on localhost:$(VM_SSH_PORT))' \
 		'make test   Check boot, SSH, offline workshop exercises, and NixOS rollback'
+
+tutorials:
+	bash scripts/build-tutorials.sh
 
 ifeq ($(HOST_OS),Darwin)
 image: $(VM_IMAGE)

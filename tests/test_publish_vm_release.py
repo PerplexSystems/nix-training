@@ -15,7 +15,7 @@ TAG = "vm-123-1"
 
 
 class PublishVmReleaseTests(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
@@ -31,15 +31,29 @@ from pathlib import Path
 import sys
 
 args = sys.argv[1:]
-with open(os.environ["MOCK_LOG"], "a") as calls:
+with open(os.environ["MOCK_LOG"], "a", encoding="utf-8") as calls:
     calls.write(json.dumps(args) + "\\n")
 if len(args) > 1 and args[1] == os.environ.get("MOCK_FAIL_COMMAND"):
     sys.exit(1)
+repo = os.environ["GH_REPO"]
 if args[:2] == ["release", "view"]:
-    print(Path(os.environ["MOCK_RELEASE"]).read_text())
-elif args[:2] not in (["release", "create"], ["release", "upload"], ["release", "edit"]):
+    if len(args) != 7 or args[3:] != ["--repo", repo, "--json", "isDraft,targetCommitish,assets"]:
+        sys.exit("Malformed release view")
+    print(Path(os.environ["MOCK_RELEASE"]).read_text(encoding="utf-8"))
+elif args[:2] == ["release", "create"]:
+    required = ["--repo", repo, "--target", os.environ["GITHUB_SHA"], "--draft"]
+    if len(args) < 3 or any(value not in args for value in required):
+        sys.exit("Malformed release create")
+elif args[:2] == ["release", "upload"]:
+    if len(args) != 7 or args[4:] != ["--repo", repo, "--clobber"]:
+        sys.exit("Malformed release upload")
+elif args[:2] == ["release", "edit"]:
+    if len(args) != 7 or args[3:] != ["--repo", repo, "--draft=false", "--latest"]:
+        sys.exit("Malformed release edit")
+else:
     sys.exit("Unexpected gh command")
-"""
+""",
+            encoding="utf-8",
         )
         gh.chmod(0o755)
         self.env = os.environ | {
@@ -65,20 +79,33 @@ elif args[:2] not in (["release", "create"], ["release", "upload"], ["release", 
         self.image = self.root / "nix-training-x86_64.qcow2"
         self.image.write_bytes(b"checked image")
 
-    def run_script(self, *args, success=True, release=None, **env):
-        self.release_path.write_text(json.dumps(self.release if release is None else release))
-        self.calls_path.write_text("")
+    def run_script(
+        self,
+        *args: object,
+        success: bool = True,
+        release: dict[str, object] | None = None,
+        **env: str,
+    ) -> list[list[str]]:
+        self.release_path.write_text(
+            json.dumps(self.release if release is None else release), encoding="utf-8"
+        )
+        self.calls_path.write_text("", encoding="utf-8")
+        self.output_path.write_text("", encoding="utf-8")
         result = subprocess.run(
             ["bash", str(SCRIPT), *map(str, args)],
             env=self.env | env,
             capture_output=True,
             text=True,
+            timeout=20,
         )
         if success:
             self.assertEqual(result.returncode, 0, result.stderr)
         else:
-            self.assertNotEqual(result.returncode, 0, result.stdout)
-        return [json.loads(line) for line in self.calls_path.read_text().splitlines()]
+            self.assertNotEqual(result.returncode, 0, result.stderr)
+        return [
+            json.loads(line)
+            for line in self.calls_path.read_text(encoding="utf-8").splitlines()
+        ]
 
     def test_prepare_creates_draft_and_exports_attempt_specific_tag(self):
         calls = self.run_script("prepare")
@@ -87,7 +114,7 @@ elif args[:2] not in (["release", "create"], ["release", "upload"], ["release", 
         self.assertIn("--draft", calls[0])
         self.assertNotIn("--latest", calls[0])
         self.assertIn(SHA, calls[0])
-        self.assertEqual(self.output_path.read_text(), f"tag={TAG}\n")
+        self.assertEqual(self.output_path.read_text(encoding="utf-8"), f"tag={TAG}\n")
 
     def test_full_rerun_uses_a_new_draft(self):
         calls = self.run_script("prepare", GITHUB_RUN_ATTEMPT="2")

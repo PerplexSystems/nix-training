@@ -48,10 +48,15 @@
           pkgs = nixpkgs.legacyPackages.${system};
         in
         {
-          page = pkgs.runCommand "check-training-page" { } ''
-            grep -F '<h1>Hello, Gambiconf!</h1>' ${site.packages.${system}.default}/index.html
-            touch "$out"
-          '';
+          page =
+            pkgs.runCommand "check-training-page"
+              {
+                nativeBuildInputs = [ pkgs.gnugrep ];
+              }
+              ''
+                grep -F '<h1>Hello, Gambiconf!</h1>' ${site.packages.${system}.default}/index.html
+                touch "$out"
+              '';
         }
       );
     };
