@@ -18,6 +18,33 @@ let
     inherit (pkgs) bash;
   };
   site = import ../03-derivations/02-static-site/site.nix { inherit (pkgs) runCommand jq; };
+  siteContentCheck =
+    pkgs.runCommand "training-site-content-check"
+      {
+        nativeBuildInputs = [ pkgs.gnugrep ];
+      }
+      ''
+        grep -F '<h1>Hello, Gambiconf!</h1>' ${site}/index.html
+        touch "$out"
+      '';
+  compositionApp = pkgs.writeShellApplication {
+    name = "show-site";
+    runtimeInputs = [ pkgs.coreutils ];
+    text = "cat ${site}/index.html";
+  };
+  compositionCheck =
+    pkgs.runCommand "check-training-page"
+      {
+        nativeBuildInputs = [ pkgs.gnugrep ];
+      }
+      ''
+        grep -F '<h1>Hello, Gambiconf!</h1>' ${site}/index.html
+        touch "$out"
+      '';
+  icat = pkgs.callPackage ../06-nixpkgs/icat/icat.nix { };
+  # Retain icat's source and compiler environment so the optional dependency
+  # debugging exercise can create new derivations without network access.
+  icatEnvironment = pkgs.mkShell { inputsFrom = [ icat ]; };
   webSystem = nixpkgs.lib.nixosSystem {
     inherit system;
     modules = [ ../07-nixos/web-server/configuration.nix ];
@@ -52,6 +79,7 @@ let
       ../08-declarative-infra
       ../nixos
       ../scripts
+      ../slides
       ../.github
       ../.envrc
       ../.gitignore
@@ -61,6 +89,9 @@ let
       ../LICENSE
       ../README.md
       ../README.pt-br.md
+      ../WORKSHOP.md
+      ../FACILITATOR.md
+      ../GLOSSARY.md
     ];
   };
 in
@@ -96,6 +127,12 @@ in
     jsonEnvironment
     greeting
     site
+    siteContentCheck
+    compositionApp
+    compositionCheck
+    icat
+    icat.src
+    icatEnvironment
     webSystem.config.system.build.toplevel
     webSystemV2.config.system.build.toplevel
   ];

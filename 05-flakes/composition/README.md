@@ -1,6 +1,6 @@
 # Compose two flakes · 15–20 minutes
 
-This directory contains a consumer flake and a bundled `site/` flake copied from module 03. Copy the **whole directory** to keep the example standalone. Relative path inputs in this form require the course's Nix 2.34 or newer.
+This directory contains a consumer flake and a bundled `site/` flake copied from module 03. Copy the **whole directory** to keep the example standalone. `path:./site` is resolved relative to the directory containing this `flake.nix`, and must stay inside the same source tree ([Nix manual 2.35, path inputs](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-flake.html#path-fetcher)). Use the training guest's Nix 2.35; very old Nix releases rejected relative path inputs.
 
 ```sh
 nix flake metadata
@@ -43,5 +43,5 @@ Larger repositories can use flake-parts to organize these per-system outputs. Th
 
 ---
 Sources:
-- <https://nix.dev/manual/nix/2.34/command-ref/new-cli/nix3-flake.html>
+- <https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-flake.html>
 - <https://nix.dev/concepts/flakes.html>

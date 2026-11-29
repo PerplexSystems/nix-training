@@ -2,7 +2,7 @@ HOST_OS ?= $(shell uname -s)
 HOST_ARCH ?= $(shell uname -m)
 VM_SSH_PORT ?= 2222
 TEST_SSH_PORT ?= 2223
-VM_MEMORY ?= 1024
+VM_MEMORY ?= 2048
 
 ifneq ($(filter $(HOST_ARCH),arm64 aarch64),)
 VM_ARCH := aarch64
@@ -21,14 +21,31 @@ $(error Unsupported host OS: $(HOST_OS))
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help image vm run test
+.PHONY: help tutorials slides slides-check slides-preview image vm run test
 
 help:
 	@printf '%s\n' \
+		'make tutorials  Build and check every native tutorial output' \
+		'make slides     Build the seven module PDFs and combined deck (Linux only)' \
+		'make slides-check  Build and validate slide PDFs (Linux only)' \
+		'make slides-preview  Serve the Markdown decks with live reload (Linux only)' \
 		'make image  Build or download the $(VM_ARCH) qcow2 image' \
 		'make vm     Build the NixOS VM launcher (Linux only)' \
-		'make run    Boot the image in QEMU (SSH on localhost:$(VM_SSH_PORT))' \
-		'make test   Check the image, boot, SSH login, and sudo access'
+		'make run    Boot the image in disposable QEMU state (SSH on localhost:$(VM_SSH_PORT))' \
+		'make test   Check boot, SSH, offline workshop exercises, and NixOS rollback'
+
+tutorials:
+	bash scripts/build-tutorials.sh
+
+slides:
+	nix build .#slides --out-link result-slides
+
+slides-check:
+	nix build .#checks.$$(nix eval --impure --raw --expr builtins.currentSystem).slides --no-link
+
+slides-preview:
+	nix develop .#slides --command marp --server \
+		--theme-set slides/theme/nix-training.css slides
 
 ifeq ($(HOST_OS),Darwin)
 image: $(VM_IMAGE)
@@ -63,5 +80,5 @@ else
 endif
 
 test: image
-	VM_ARCH='$(VM_ARCH)' VM_SSH_PORT='$(TEST_SSH_PORT)' \
+	VM_ARCH='$(VM_ARCH)' VM_SSH_PORT='$(TEST_SSH_PORT)' VM_MEMORY='$(VM_MEMORY)' \
 		nix develop .#ci --command bash scripts/check-vm-image.sh '$(VM_IMAGE)'

@@ -1,4 +1,9 @@
-# The same workspace with devenv · optional, 5–10 minutes
+# The same workspace with devenv - optional, 5-10 minutes
+
+In the three-hour workshop, compare `devenv.nix` with the plain shell's
+`devshell.nix`. Identify `packages`, `env`, named `scripts`, and the startup
+hook. Running the commands below is optional because devenv's additional input
+graph is not included in the minimal offline image.
 
 From this directory:
 

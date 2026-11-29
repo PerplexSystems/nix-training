@@ -4,7 +4,20 @@ You already compiled [GNU Hello](../03-derivations/01-gnu-hello/README.md) with 
 
 ## Simplify the wrapper
 
-Inside that flake's per-system definition, replace:
+Work in the GNU Hello exercise directory:
+
+```sh
+cd ~/nix-training/03-derivations/01-gnu-hello
+```
+
+Before editing, record the package's derivation path:
+
+```sh
+before=$(nix path-info --derivation .#hello)
+printf '%s\n' "$before"
+```
+
+In `flake.nix`, inside the per-system `let` block, replace:
 
 ```nix
 hello = import ./hello.nix {
@@ -18,7 +31,17 @@ with:
 hello = pkgs.callPackage ./hello.nix { };
 ```
 
-Run `nix build` and `nix run`. The derivation is the same: dependency injection changed, not the package's build inputs. Continue with [callpackage.md](callpackage.md) for overrides.
+Run `nix build` and `nix run`, then compare the build plan:
+
+```sh
+after=$(nix path-info --derivation .#hello)
+test "$before" = "$after"
+```
+
+The derivation is the same: dependency injection changed, not the package's
+build inputs. `callPackage` inspects the package function's argument names and
+supplies matching attributes from nixpkgs. Continue with
+[callpackage.md](callpackage.md) for overrides after the core workshop.
 
 ## A package with dependencies
 

@@ -52,5 +52,5 @@ On a 24-core machine:
 
 ---
 Sources:
-- <https://nix.dev/manual/nix/2.34/advanced-topics/distributed-builds.html>
-- <https://nix.dev/manual/nix/2.34/advanced-topics/cores-vs-jobs.html>
+- <https://nix.dev/manual/nix/2.35/advanced-topics/distributed-builds.html>
+- <https://nix.dev/manual/nix/2.35/advanced-topics/cores-vs-jobs.html>

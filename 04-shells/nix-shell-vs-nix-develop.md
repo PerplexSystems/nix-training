@@ -41,6 +41,6 @@ Older projects may use `nix-shell`, `shell.nix`, or `#! nix-shell` scripts. They
 
 ---
 Sources:
-- <https://nix.dev/manual/nix/2.34/command-ref/new-cli/nix3-develop.html>
-- <https://nix.dev/manual/nix/2.34/command-ref/new-cli/nix3-shell.html>
-- <https://nix.dev/manual/nix/2.34/command-ref/nix-shell.html>
+- <https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-develop.html>
+- <https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-env-shell.html>
+- <https://nix.dev/manual/nix/2.35/command-ref/nix-shell.html>

@@ -34,4 +34,4 @@ When no store is specified (`auto`), Nix picks the first match:
 - [../03-derivations/distributed-builds.md](../03-derivations/distributed-builds.md): stores used as remote builders
 
 ---
-Source: <https://nix.dev/manual/nix/2.34/store/types/index.html>
+Source: <https://nix.dev/manual/nix/2.35/store/types/index.html>

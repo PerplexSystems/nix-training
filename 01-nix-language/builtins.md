@@ -2,7 +2,7 @@
 
 > Every primitive lives in the global `builtins` set. A few are also bound at the top level. This note groups the most useful ones. The manual has the full list of ~120.
 
-**Available without the `builtins.` prefix:** `derivation`, `import`, `map`, `toString`, `throw`, `abort`, `removeAttrs`, `baseNameOf`, `dirOf`, `isNull`, `fetchGit`, `fetchTarball`, `fetchTree`, `fromTOML`, `placeholder`, `scopedImport`, `break`, `true`, `false`, `null`.
+**Available without the `builtins.` prefix:** `derivation`, `derivationStrict`, `abort`, `baseNameOf`, `break`, `dirOf`, `false`, `fetchGit`, `fetchMercurial`, `fetchTarball`, `fetchTree`, `fromTOML`, `import`, `isNull`, `map`, `null`, `placeholder`, `removeAttrs`, `scopedImport`, `throw`, `toString`, `true` (the list in the [2.35 manual](https://nix.dev/manual/nix/2.35/language/builtins.html)).
 
 ## By category
 
@@ -57,4 +57,4 @@ builtins.trace "evaluating x" 42                       # prints trace, returns 4
 - [../03-derivations/debugging.md](../03-derivations/debugging.md): `trace` and the debugger in practice
 
 ---
-Source: <https://nix.dev/manual/nix/2.34/language/builtins.html>
+Source: <https://nix.dev/manual/nix/2.35/language/builtins.html>

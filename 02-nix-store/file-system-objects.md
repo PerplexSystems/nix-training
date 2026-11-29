@@ -38,5 +38,5 @@ NAR fixes all of this: one tree has exactly one serialization.
 
 ---
 Sources:
-- <https://nix.dev/manual/nix/2.34/store/file-system-object.html>
-- <https://nix.dev/manual/nix/2.34/store/file-system-object/content-address.html>
+- <https://nix.dev/manual/nix/2.35/store/file-system-object.html>
+- <https://nix.dev/manual/nix/2.35/store/file-system-object/content-address.html>

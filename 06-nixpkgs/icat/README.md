@@ -24,4 +24,4 @@ Start from the working recipe, making one temporary edit at a time:
 
 The tutorial uses the older `xorg.libX11` name; this pin provides `libx11`. Fetching from GitHub hashes the unpacked source tree, unlike `fetchurl`'s archive-byte hash in Hello.
 
-This example downloads image and X11 libraries, so it is an extension rather than part of the small-download core or default VM preload.
+This example downloads image and X11 libraries, so it is an extension rather than part of the small-download core. Its closure is preloaded in the training image so the optional exercise also works offline.

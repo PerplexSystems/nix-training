@@ -1,5 +1,10 @@
 # 08 · Declarative Infrastructure
 
+> **Advanced follow-up:** this module is not part of the three-hour workshop.
+> It involves privileged remote access, disk installation, cloud state and
+> billing, signing keys, and public services. Use a separate sandbox with
+> reviewed plans, explicit teardown, and rollback procedures.
+
 This module puts everything together: **provision machines, install NixOS on them, deploy updates, and share build results** across a fleet, all from version-controlled Nix code.
 
 **Prerequisites:** [07 · NixOS](../07-nixos/README.md), plus [02 · Store](../02-nix-store/README.md) for caching concepts

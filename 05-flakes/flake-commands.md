@@ -53,5 +53,5 @@ Useful flags (on most commands): `--override-input nixpkgs github:NixOS/nixpkgs/
 
 ---
 Sources:
-- <https://nix.dev/manual/nix/2.34/command-ref/new-cli/nix3-flake.html>
+- <https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-flake.html>
 - <https://nix.dev/concepts/flakes.html>

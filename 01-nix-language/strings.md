@@ -17,7 +17,7 @@ What an interpolated expression is allowed to evaluate to:
 |---|---|
 | string | itself |
 | path | **copied to the store**. You get the store path: `"${./foo}"` → `"/nix/store/…-foo"` |
-| derivation | the store path of its first output: `"${pkgs.hello}"` → `"/nix/store/…-hello-2.12.1"` |
+| derivation | the store path of its first output: `"${pkgs.hello}"` -> `"/nix/store/<hash>-hello-<version>"` |
 | set with `__toString` | `__toString self` (this takes precedence) |
 | set with `outPath` | the value of `outPath` (this is how derivations and flake inputs work) |
 | anything else | `error: cannot coerce a set to a string` |
@@ -53,5 +53,5 @@ Idiomatic Nix never touches context directly. It matters when you wonder *why* a
 
 ---
 Sources:
-- <https://nix.dev/manual/nix/2.34/language/string-interpolation.html>
-- <https://nix.dev/manual/nix/2.34/language/string-context.html>
+- <https://nix.dev/manual/nix/2.35/language/string-interpolation.html>
+- <https://nix.dev/manual/nix/2.35/language/string-context.html>

@@ -30,4 +30,4 @@ nix store ls -lR $(nix eval --raw nixpkgs#hello.outPath)
 - [../01-nix-language/strings.md](../01-nix-language/strings.md): how a store path turns up in a string
 
 ---
-Source: <https://nix.dev/manual/nix/2.34/store/store-path.html>
+Source: <https://nix.dev/manual/nix/2.35/store/store-path.html>

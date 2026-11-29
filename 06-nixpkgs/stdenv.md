@@ -67,7 +67,15 @@ The shell env differs slightly from the sandbox (TMPDIR, writable outputs, impur
 ## Other useful attributes
 - `enableParallelBuilding = true` passes `-j$NIX_BUILD_CORES` (the default for cmake, meson, qmake).
 - `NIX_DEBUG = 1…7` controls verbosity: at 1+ the compiler and linker wrappers print full command lines, at 6+ you get `set -x` in setup, and at 7 also in the wrappers.
-- `__structuredAttrs = true` is now preferred (and required for new top-level packages). Env vars go in `env = { … };`.
+- `__structuredAttrs = true`. The Nixpkgs manual says:
+
+  > `__structuredAttrs` is a complete replacement for the way attributes are handled currently, and is the preferred default.
+  >
+  > All new top level packages must enable `__structuredAttrs`.
+  >
+  > — [Nixpkgs manual, `__structuredAttrs`](https://nixos.org/manual/nixpkgs/unstable/#var-stdenv-__structuredAttrs)
+
+  With it enabled, attributes meant as environment variables go in `env = { … };`.
 - `doCheck`, `separateDebugInfo`, `meta`, `passthru`.
 
 ## See also

@@ -45,21 +45,24 @@ unsafeDiscardReferences.out = true;   # skip reference scanning, e.g. for disk i
 - `outputHashAlgo`: `"sha256"`, `"sha512"`, `"sha1"`, `"blake3"`, or `null` when `outputHash` is SRI (`"sha256-…="`).
 - Convert hash formats with `builtins.convertHash` or `nix hash convert`.
 
+> A store derivation where a cryptographic hash of the output is determined in advance using the `outputHash` attribute, and where the `builder` executable has access to the network.
+>
+> — [Nix Reference Manual 2.35, Glossary: fixed-output derivation](https://nix.dev/manual/nix/2.35/glossary.html)
+
+In practice you don't write these attributes yourself. Nixpkgs fetchers set them for you, as in the GNU Hello exercise:
+
 ```nix
-# a hand-rolled fixed-output fetch
-derivation {
-  name = "src.tar.gz";
-  system = builtins.currentSystem;
-  builder = "/bin/sh";
-  args = [ "-c" "curl -L https://… -o $out" ];
-  outputHash = "sha256-AAAA…=";
-  outputHashMode = "flat";
-}
+src = fetchurl {
+  url = "https://ftp.gnu.org/gnu/hello/hello-${version}.tar.gz";
+  sha256 = "1ayhp9v4m4rdhjmnl2bq3cibrbqqkgjbl3s7yk2nhlh8vj3ay16g";
+};
 ```
+
+From `01-gnu-hello/`, `nix derivation show .#hello.src` shows that the source's `out` output carries a fixed `hash` (in SRI form) and `"method": "flat"`. A hand-written fixed-output derivation would still need its downloader (and TLS certificates) from the store; a host `/bin/sh` with `curl` is not a declared builder.
 
 ## See also
 - [derivations.md](derivations.md)
 - [../02-nix-store/store-objects.md](../02-nix-store/store-objects.md): the content-addressing methods
 
 ---
-Source: <https://nix.dev/manual/nix/2.34/language/advanced-attributes.html>
+Source: <https://nix.dev/manual/nix/2.35/language/advanced-attributes.html>

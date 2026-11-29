@@ -24,5 +24,5 @@ You may encounter `nix-shell -p jq` in older documentation. It uses the lookup-p
 
 ---
 Sources:
-- <https://nix.dev/manual/nix/2.34/command-ref/new-cli/nix3-shell.html>
-- <https://nix.dev/manual/nix/2.34/command-ref/new-cli/nix3-flake.html>
+- <https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-env-shell.html>
+- <https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-flake.html>

@@ -11,17 +11,41 @@
         "aarch64-linux"
         "aarch64-darwin"
       ];
+      mkSite =
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        pkgs.callPackage ./site.nix { };
     in
     {
       packages = forAllSystems (
         system:
         let
-          pkgs = nixpkgs.legacyPackages.${system};
-          site = import ./site.nix { inherit (pkgs) runCommand jq; };
+          site = mkSite system;
         in
         {
           inherit site;
           default = site;
+        }
+      );
+
+      checks = forAllSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+          site = mkSite system;
+        in
+        {
+          site-content =
+            pkgs.runCommand "training-site-content-check"
+              {
+                nativeBuildInputs = [ pkgs.gnugrep ];
+              }
+              ''
+                grep -F '<h1>Hello, Gambiconf!</h1>' ${site}/index.html
+                touch "$out"
+              '';
         }
       );
     };

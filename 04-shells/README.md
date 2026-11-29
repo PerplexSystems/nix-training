@@ -4,15 +4,18 @@ Use the same locked flake interface to enter a development environment: **`nix d
 
 **Prerequisites:** [03 · Derivations](../03-derivations/README.md).
 
-## Hands-on order
+## Three-hour workshop
 
-1. [Plain flake shell](plain-flake-shell/README.md), 10 minutes: a compiler-free jq workspace with local data.
-2. From the GNU Hello exercise, `nix develop .#hello`: enter an existing package's build environment and reuse its dependencies.
-3. [Devenv flake shell](devenv-shell/README.md), optional 5–10 minutes: the same task with named project commands.
+1. [Plain flake shell](plain-flake-shell/README.md), 10 minutes: a
+   compiler-free jq workspace with local data.
+2. From the GNU Hello exercise, `nix develop .#hello`: contrast a package's
+   compiler-bearing build environment with the tool-only project shell.
+3. Read the [devenv comparison](devenv-shell/README.md) as an instructor-led
+   code walkthrough. Run it only if its additional closure was prewarmed.
 
 The core shell adds only jq. Avoid language toolchains, dependency installation from npm/PyPI, API calls and background services during this introduction. The supplied locks share the training image's nixpkgs revision; devenv has additional framework dependencies and should be warmed separately.
 
-## Reading order
+## Extended reading order
 
 1. [declarative-shells.md](declarative-shells.md): `devShells`, `mkShellNoCC`, variables and hooks.
 2. [ad-hoc-shells.md](ad-hoc-shells.md): temporary tools with `nix shell` and explicit input selection.
@@ -31,5 +34,5 @@ nix shell --inputs-from . nixpkgs#jq # temporary tools using this flake's input
 
 ---
 Sources:
-- <https://nix.dev/manual/nix/2.34/command-ref/new-cli/nix3-develop.html>
+- <https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-develop.html>
 - <https://nixos.org/manual/nixpkgs/unstable/#sec-pkgs-mkShell>

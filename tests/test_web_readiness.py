@@ -15,7 +15,7 @@ HEADING = "<h1>Version two</h1>"
 
 
 class WebReadinessTests(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
@@ -32,10 +32,12 @@ from pathlib import Path
 import sys
 
 calls = Path(os.environ["MOCK_CURL_CALLS"])
-attempt = len(calls.read_text().splitlines()) if calls.exists() else 0
-with calls.open("a") as log:
+attempt = len(calls.read_text(encoding="utf-8").splitlines()) if calls.exists() else 0
+with calls.open("a", encoding="utf-8") as log:
     log.write(json.dumps(sys.argv[1:]) + "\\n")
-responses = json.loads(Path(os.environ["MOCK_RESPONSES"]).read_text())
+responses = json.loads(Path(os.environ["MOCK_RESPONSES"]).read_text(encoding="utf-8"))
+if not responses:
+    sys.exit("MOCK_RESPONSES must not be empty")
 response = responses[min(attempt, len(responses) - 1)]
 print(response.get("body", ""))
 print(response.get("error", ""), file=sys.stderr)
@@ -50,13 +52,16 @@ sys.exit(response.get("status", 0))
             "MOCK_CURL_CALLS": str(self.calls),
         }
 
-    def write_command(self, name, text):
+    def write_command(self, name: str, text: str) -> None:
         command = self.bin / name
-        command.write_text(text)
+        command.write_text(text, encoding="utf-8")
         command.chmod(0o755)
 
-    def probe(self, responses, timeout="5"):
-        self.responses.write_text(json.dumps(responses))
+    def probe(
+        self, responses: list[dict[str, object]], timeout: str = "5"
+    ) -> tuple[subprocess.CompletedProcess[str], list[list[str]]]:
+        self.responses.write_text(json.dumps(responses), encoding="utf-8")
+        self.calls.write_text("", encoding="utf-8")
         result = subprocess.run(
             [
                 "bash", "-Eeuo", "pipefail", "-c",
@@ -68,16 +73,35 @@ sys.exit(response.get("status", 0))
             text=True,
             timeout=10,
         )
-        calls = [json.loads(line) for line in self.calls.read_text().splitlines()] if self.calls.exists() else []
+        calls = [
+            json.loads(line)
+            for line in self.calls.read_text(encoding="utf-8").splitlines()
+        ]
         return result, calls
+
+    def assert_curl_call(self, call: list[str], *, max_time: str) -> None:
+        self.assertEqual(
+            call,
+            [
+                "--fail",
+                "--silent",
+                "--show-error",
+                "--noproxy",
+                "*",
+                "--connect-timeout",
+                "5",
+                "--max-time",
+                max_time,
+                "http://localhost/",
+            ],
+        )
 
     def test_immediate_ready_page(self):
         result, calls = self.probe([{"body": HEADING}], timeout="0")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(len(calls), 1)
         self.assertIn(HEADING, result.stdout)
-        self.assertIn("--show-error", calls[0])
-        self.assertIn("--max-time", calls[0])
+        self.assert_curl_call(calls[0], max_time="1")
 
     def test_connection_refused_then_stale_content_then_ready(self):
         result, calls = self.probe([
@@ -130,7 +154,7 @@ sys.exit(response.get("status", 0))
         self.write_command("journalctl", "#!/usr/bin/env bash\necho MOCK_NGINX_JOURNAL\nexit 1\n")
         fixture = self.root / "07-nixos/web-server/site.json"
         fixture.parent.mkdir(parents=True)
-        fixture.write_text('{"title": "Original fixture"}\n')
+        fixture.write_text('{"title": "Original fixture"}\n', encoding="utf-8")
         result = subprocess.run(
             ["bash", str(WEB_CHECK), str(self.root)],
             env=self.env,
@@ -142,7 +166,9 @@ sys.exit(response.get("status", 0))
         self.assertIn("switching to version one", result.stderr)
         self.assertIn("MOCK_NGINX_STATUS", result.stderr)
         self.assertIn("MOCK_NGINX_JOURNAL", result.stderr)
-        self.assertEqual(fixture.read_text(), '{"title": "Original fixture"}\n')
+        self.assertEqual(
+            fixture.read_text(encoding="utf-8"), '{"title": "Original fixture"}\n'
+        )
 
 
 if __name__ == "__main__":

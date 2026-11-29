@@ -43,5 +43,5 @@ Unless an object is *input-addressed* (see [../03-derivations/](../03-derivation
 
 ---
 Sources:
-- <https://nix.dev/manual/nix/2.34/store/store-object.html>
-- <https://nix.dev/manual/nix/2.34/store/store-object/content-address.html>
+- <https://nix.dev/manual/nix/2.35/store/store-object.html>
+- <https://nix.dev/manual/nix/2.35/store/store-object/content-address.html>

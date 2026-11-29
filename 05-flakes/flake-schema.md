@@ -74,4 +74,4 @@ Flakes have no `system` argument, so you generate per-system outputs yourself. T
 - [../07-nixos/configuration.md](../07-nixos/configuration.md): `nixosConfigurations`
 
 ---
-Source: <https://nix.dev/manual/nix/2.34/command-ref/new-cli/nix3-flake.html> (sections "Flake format", "Flake inputs", "Lock files"). Output conventions are summarised from `nix flake check`.
+Source: <https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-flake.html> (sections "Flake format", "Flake inputs", "Lock files"). Output conventions are summarised from `nix flake check`.

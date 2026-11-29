@@ -10,9 +10,14 @@
   };
   testScript = ''
     start_all()
-    server.wait_for_unit("nginx.service")
-    server.wait_for_open_port(80)
-    client.wait_for_unit("network.target")
-    client.wait_until_succeeds("curl --fail --silent --show-error --max-time 5 http://server/ | grep -F '<h1>Hello, Gambiconf!</h1>'")
+    with subtest("nginx becomes ready"):
+        server.wait_for_unit("nginx.service", timeout=60)
+        server.wait_for_open_port(80, timeout=30)
+    with subtest("client receives generated content"):
+        client.wait_until_succeeds(
+            "curl --fail --silent --show-error --max-time 5 http://server/ | grep -F '<h1>Hello, Gambiconf!</h1>'"
+            " && curl --fail --silent --show-error --max-time 5 http://server/ | grep -F '<li>NixOS</li>'",
+            timeout=60,
+        )
   '';
 }

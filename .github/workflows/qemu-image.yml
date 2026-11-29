@@ -60,10 +60,14 @@ jobs:
       - name: Restore and save Nix store
         uses: nix-community/cache-nix-action@v7
         with:
-          primary-key: nix-${{ matrix.arch }}-${{ hashFiles('flake.lock') }}
-          restore-prefixes-first-match: nix-${{ matrix.arch }}-
+          primary-key: nix-${{ matrix.arch }}-${{ hashFiles('flake.lock') }}-${{ github.sha }}
+          restore-prefixes-first-match: |
+            nix-${{ matrix.arch }}-${{ hashFiles('flake.lock') }}-
+            nix-${{ matrix.arch }}-
           save: ${{ github.ref == 'refs/heads/main' }}
           gc-max-store-size-linux: 4G
+      - name: Build all tutorials and integration tests
+        run: make tutorials
       - name: Build image
         run: nix build .#qemu-image --out-link result
       - name: Check image, offline exercises, and web rollback

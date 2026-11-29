@@ -83,6 +83,10 @@ in
     };
   };
 
+  # The repart module describes its intermediate raw artifact by default.
+  # Match the public image metadata to the converted artifact below.
+  image.extension = lib.mkForce "qcow2";
+
   # Convert the raw repart image to a compressed qcow2 within the same
   # derivation, so the large raw file never lands in the Nix store.
   system.build.image = lib.mkForce (

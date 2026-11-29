@@ -1,10 +1,10 @@
-# A web server, two generations, and rollback · 30 minutes
+# A web server, two generations, and rollback - 23 minutes
 
 Run this lab **inside the downloadable training guest**, logged in as `gambi`. It describes that guest's disk layout and credentials. It is not a configuration for your host. The directory is standalone and includes its own page recipe, fixture and lock.
 
-The prepared image provides `/home/gambi/nix-training`, nixpkgs, the core build environments, rebuild tooling and **both exact web-system versions** used below. Boot it before starting the clock. Existing images published before this lab need rebuilding or a new release.
+The prepared image provides `/home/gambi/nix-training`, nixpkgs, the core build environments, rebuild tooling and **both exact web-system versions** used below. Boot it before starting the clock.
 
-## 0–5 minutes: inspect the configuration
+## 0-3 minutes: inspect the configuration
 
 ```sh
 cd ~/nix-training/07-nixos/web-server
@@ -15,7 +15,7 @@ nix eval --offline ".#nixosConfigurations.$host.config.services.nginx.enable"
 
 Read `configuration.nix` and its imports. `guest.nix` preserves access and the installed state version; `disk.nix` matches the image's partitions; `web-server.nix` adds nginx and a firewall rule. `root = site` passes a built store directory to a system service.
 
-## 5–15 minutes: activate version one
+## 3-9 minutes: activate version one
 
 ```sh
 sudo nixos-rebuild switch --offline --flake ".#$host"
@@ -34,7 +34,7 @@ ssh -N -L 8080:127.0.0.1:80 gambiconf
 
 Open `http://localhost:8080`. This tunnels through the existing SSH forwarding; QEMU needs no additional port mapping. A localhost request or SSH tunnel does not test the guest's ingress firewall rule.
 
-## 15–22 minutes: change the page
+## 9-15 minutes: change the page
 
 Edit only the title in `site.json` to `Version two` with `nano site.json`, then:
 
@@ -46,7 +46,7 @@ readlink /run/current-system
 
 Expected: the new heading and a different system store path. Both specified states are prebuilt, so this exercise needs no downloads. The site recipe normalizes JSON before building: changing whitespace in your editor does not invalidate the prepared version. Other titles or configuration changes can require additional build tools; warm those separately for an extended demo.
 
-## 22–27 minutes: roll back
+## 15-20 minutes: roll back
 
 ```sh
 sudo nixos-rebuild switch --rollback --flake ".#$host"
@@ -56,7 +56,7 @@ readlink /run/current-system
 
 Expected: version one's heading and system path return. Keep the two switches adjacent so the previous generation is version one. The flake reference also lets `nixos-rebuild` resolve its own tool from the pin, without falling back to a legacy channel lookup.
 
-## 27–30 minutes: explain what changed
+## 20-23 minutes: explain what changed
 
 - The system generation selects a page, nginx configuration and service definitions together.
 - The site is generated during a build, not at service startup.
