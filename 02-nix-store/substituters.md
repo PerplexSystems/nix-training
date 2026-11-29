@@ -5,6 +5,8 @@
 ## How substitution works
 To realise path `P`, Nix asks each substituter in `substituters` (ordered by priority) whether it has `P`. If one does, Nix downloads it. If none do, **Nix builds from source**. The check is a request for `https://cache/<hash>.narinfo`.
 
+The commands below are quoted from the manual, which uses the classic `nix-env` CLI. With flakes, `nix shell nixpkgs#nix-serve` replaces `nix-env -iA nixpkgs.nix-serve`, and `nix build --substituters …` replaces `nix-env -iA … --substituters …`.
+
 ## Over HTTP: `nix-serve`
 ```sh
 # server
@@ -60,5 +62,5 @@ nix.sshServe.keys = [ "ssh-ed25519 AAAA… bob@example.org" ];
 
 ---
 Sources:
-- <https://nix.dev/manual/nix/2.34/package-management/binary-cache-substituter.html>
-- <https://nix.dev/manual/nix/2.34/package-management/ssh-substituter.html>
+- <https://nix.dev/manual/nix/2.35/package-management/binary-cache-substituter.html>
+- <https://nix.dev/manual/nix/2.35/package-management/ssh-substituter.html>

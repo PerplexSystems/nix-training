@@ -42,4 +42,4 @@ Generating Nix code from a lock file (e.g. `cabal2nix`, some `*2nix` tools), or 
 - [debugging.md](debugging.md)
 
 ---
-Source: <https://nix.dev/manual/nix/2.34/language/import-from-derivation.html>
+Source: <https://nix.dev/manual/nix/2.35/language/import-from-derivation.html>

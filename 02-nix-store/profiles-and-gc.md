@@ -47,6 +47,6 @@ nix-collect-garbage -d                  # delete old gens of ALL profiles, then 
 
 ---
 Sources:
-- <https://nix.dev/manual/nix/2.34/package-management/index.html>
-- <https://nix.dev/manual/nix/2.34/package-management/profiles.html>
-- <https://nix.dev/manual/nix/2.34/package-management/garbage-collection.html>
+- <https://nix.dev/manual/nix/2.35/package-management/index.html>
+- <https://nix.dev/manual/nix/2.35/package-management/profiles.html>
+- <https://nix.dev/manual/nix/2.35/package-management/garbage-collection.html>

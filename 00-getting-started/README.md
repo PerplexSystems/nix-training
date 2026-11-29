@@ -5,6 +5,19 @@
 
 Use the [training VM](../README.md#training-vm), or an existing Nix installation with `nix-command` and `flakes` enabled. On another installation, add `experimental-features = nix-command flakes` to `~/.config/nix/nix.conf` (create the file if needed). The supplied VM already enables both.
 
+## Words you'll see
+
+> `flake.nix` is a file that declares inputs and outputs with a standard structure.
+>
+> — [nix.dev, Flakes](https://nix.dev/concepts/flakes.html)
+
+- **flake**: a directory with a `flake.nix`. This directory is one.
+- **input**: something the flake depends on. Here, the nixpkgs package collection.
+- **output**: something the flake provides. Here, a package called `default`.
+- **store path**: a read-only directory under `/nix/store` that holds a build result.
+
+The [glossary](../GLOSSARY.md) has the official definitions. You don't need them yet: run the commands first.
+
 ## Run the example
 
 From the repository root:
@@ -53,4 +66,4 @@ Inside a Git repository, Nix normally sees tracked files, including their curren
 ---
 Sources:
 - <https://nix.dev/concepts/flakes.html>
-- <https://nix.dev/manual/nix/2.34/command-ref/new-cli/nix3-flake.html>
+- <https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-flake.html>

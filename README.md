@@ -29,12 +29,17 @@ training image closure.
 
 ## What is Nix?
 
-Nix is a **purely functional package manager**. It treats packages like values in a functional language: they are built by side-effect-free functions and never change after they are built. Each package lives in its own directory in the **Nix store**:
+> Nix is a purely functional package manager. This means that it treats packages like values in a purely functional programming language — packages are built by functions that don’t have side-effects, and they never change after they have been built. Nix stores packages in the Nix store, usually the directory `/nix/store`, where each package has its own unique subdirectory such as
+>
+> ```
+> /nix/store/q06x3jll2yfzckz2bzqak089p43ixkkq-firefox-33.1/
+> ```
+>
+> where `q06x3jll2yfz…` is a unique identifier for the package that captures all its dependencies (it’s a cryptographic hash of the package’s build dependency graph). This enables many powerful features.
+>
+> — [Nix Reference Manual 2.35, Introduction](https://nix.dev/manual/nix/2.35/introduction.html)
 
-```
-/nix/store/q06x3jll2yfzckz2bzqak089p43ixkkq-firefox-33.1/
-           └─ hash-derived identity for this store object ─┘
-```
+In plain words: every build gets its own read-only folder, and the folder's name is derived from everything that went into the build. New terms are defined in the [glossary](GLOSSARY.md).
 
 That one idea leads to the rest:
 
@@ -71,7 +76,8 @@ Nix runs on Linux, macOS and even Windows [Through NixOS-WSL](https://github.com
 - Each runnable exercise has a standalone `flake.nix` and `flake.lock`. Run its commands **inside its directory**. The root flake maintains this repository and builds the training VM.
 - Keep the supplied locks during the workshop. Examples share the root nixpkgs source and revision so cached dependencies can be reused. This pin supports x86_64 Linux, ARM64 Linux and Apple Silicon macOS; Intel Mac participants use the x86_64 guest.
 - Every note ends with the upstream **Source** links. The notes are condensed summaries, and the manual remains the authority.
-- Nix manual pages are cited at version **2.34**.
+- Nix manual pages are cited at version **2.35**, the Nix release the training guest runs (`nix --version`).
+- New to the vocabulary? The [glossary](GLOSSARY.md) quotes the official definitions of the terms used in the early modules.
 - Use `nix build`, `nix run`, `nix develop` and `nix repl` (`:lf .`) as you go. Traditional commands appear only where they help explain an existing interface or inspect low-level state.
 
 ## Training VM
@@ -127,4 +133,4 @@ ssh gambiconf
 ```
 
 ---
-Source: <https://nix.dev/manual/nix/2.34/introduction.html>
+Source: <https://nix.dev/manual/nix/2.35/introduction.html>

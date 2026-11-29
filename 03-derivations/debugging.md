@@ -46,11 +46,19 @@ The source page leaves these sections as TODO. They are filled in here from the 
 - `builtins.trace "msg" value`, `lib.debug.traceVal`, and `lib.debug.traceSeq` print during evaluation (see [../01-nix-language/builtins.md](../01-nix-language/builtins.md)).
 - `nix eval --debugger …` or `builtins.break` gives you an interactive debugger at the error or breakpoint.
 - `NIX_DEBUG=7` (set as a derivation attribute) makes stdenv's setup scripts very verbose, printing every command.
-- `nix build --keep-failed` keeps the build dir for inspection. Adding `breakpointHook` to `nativeBuildInputs` pauses a failing build so you can attach with `cntr`.
+- `nix build --keep-failed` keeps the build dir for inspection.
+- `breakpointHook` (Linux only), as described in the Nixpkgs manual:
+
+  > This hook makes a build pause instead of stopping when a failure occurs. It prevents Nix from cleaning up the build environment immediately and allows the user to attach to the build environment. Upon a build error, it will print instructions that can be used to enter the environment for debugging. The `breakpointHook` is only available on Linux. To use it, add `breakpointHook` to `nativeBuildInputs` in the package to be inspected.
+  >
+  > — [Nixpkgs manual, breakpointHook](https://nixos.org/manual/nixpkgs/unstable/#breakpointhook)
 
 ## See also
 - [import-from-derivation.md](import-from-derivation.md)
 - [../05-flakes/](../05-flakes/README.md): flake refs used by `:lf`
 
 ---
-Source: <https://nixos-and-flakes.thiscute.world/best-practices/debugging>
+Sources:
+- <https://nixos-and-flakes.thiscute.world/best-practices/debugging> (community guide; structure of this note)
+- <https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-repl.html> (official `nix repl` reference)
+- <https://nixos.org/manual/nixpkgs/unstable/#breakpointhook>

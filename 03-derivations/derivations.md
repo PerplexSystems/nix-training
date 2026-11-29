@@ -65,4 +65,4 @@ The runnable [raw derivation flake](00-raw-derivation/README.md) supplies Bash a
 - [../06-nixpkgs/stdenv.md](../06-nixpkgs/stdenv.md): `stdenv.mkDerivation`, the wrapper you'll really use
 
 ---
-Source: <https://nix.dev/manual/nix/2.34/language/derivations.html>
+Source: <https://nix.dev/manual/nix/2.35/language/derivations.html>

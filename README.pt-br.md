@@ -28,7 +28,7 @@ completa; `make slides-check` valida os arquivos gerados.
 
 ## Módulos
 
-Os textos dos módulos estão em inglês.
+Os textos dos módulos estão em inglês. O [glossário](GLOSSARY.md), também em inglês, cita as definições oficiais dos termos usados nos primeiros módulos. As páginas do manual do Nix são citadas na versão 2.35, a mesma usada pela VM do treinamento.
 
 | # | Módulo | Conteúdo |
 |---|---|---|
@@ -39,7 +39,7 @@ Os textos dos módulos estão em inglês.
 | 04 | [Ambientes de desenvolvimento](04-shells/README.md) | `devShells`, ferramentas leves e ambientes de compilação |
 | 05 | [Flakes em profundidade](05-flakes/README.md) | composição, atualização de inputs, sistemas e checks |
 | 06 | [Nixpkgs](06-nixpkgs/README.md) | empacotamento, `callPackage`, overrides e overlays |
-| 07 | [NixOS](07-nixos/README.md) | configuração, servidor web, gerações e rollback |
+| 07 | [NixOS](07-nixos/README.md) | configuração do sistema, sistema de módulos, servidor web, gerações, rollback e testes com VMs |
 | 08 | [Infraestrutura declarativa](08-declarative-infra/README.md) | instalação remota, Terraform e cache binário |
 
 ## VM do treinamento

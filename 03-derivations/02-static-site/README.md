@@ -11,7 +11,8 @@ Expected: an HTML page with `Hello, Gambiconf!` and three topics. A derivation c
 Open `site.nix`: `runCommand` uses a standard environment **without a compiler**; `nativeBuildInputs` provides the build-time `jq` tool; `${./site.json}` and `${./render.jq}` declare local file inputs.
 
 The flake uses `callPackage` to supply `runCommand` and `jq` by matching the
-function arguments in `site.nix` with names in nixpkgs.
+function arguments in `site.nix` with names in nixpkgs. You'll apply the same
+refactor to GNU Hello in the [next step](../../06-nixpkgs/packaging.md#simplify-the-wrapper).
 
 ## Experiments
 

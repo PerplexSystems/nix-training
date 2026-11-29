@@ -43,4 +43,4 @@ builtins.typeOf (x: x)     # "lambda"
 - [../02-nix-store/store-paths.md](../02-nix-store/store-paths.md): what a path becomes once it is copied to the store
 
 ---
-Source: <https://nix.dev/manual/nix/2.34/language/types.html>
+Source: <https://nix.dev/manual/nix/2.35/language/types.html>

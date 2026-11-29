@@ -4,6 +4,12 @@ You already compiled [GNU Hello](../03-derivations/01-gnu-hello/README.md) with 
 
 ## Simplify the wrapper
 
+Work in the GNU Hello exercise directory:
+
+```sh
+cd ~/nix-training/03-derivations/01-gnu-hello
+```
+
 Before editing, record the package's derivation path:
 
 ```sh
@@ -11,7 +17,7 @@ before=$(nix path-info --derivation .#hello)
 printf '%s\n' "$before"
 ```
 
-Inside that flake's per-system definition, replace:
+In `flake.nix`, inside the per-system `let` block, replace:
 
 ```nix
 hello = import ./hello.nix {

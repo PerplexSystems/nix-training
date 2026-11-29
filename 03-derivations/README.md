@@ -1,6 +1,24 @@
 # 03 · Derivations
 
-A **derivation** is the bridge between the language and the store. A Nix expression evaluates to a derivation, which is written to the store as a `.drv` file. **Realising** it runs a sandboxed builder whose outputs become new store objects, or downloads those outputs from a substituter.
+> A derivation can be thought of as a pure function that produces new store objects from existing store objects.
+>
+> Derivations are implemented as operating system processes that run in a sandbox. This sandbox by default only allows reading from store objects specified as inputs, and only allows writing to designated outputs to be captured as store objects.
+>
+> — [Nix Reference Manual 2.35, Glossary](https://nix.dev/manual/nix/2.35/glossary.html)
+
+In plain words: a derivation is a build recipe that Nix runs in isolation. A Nix expression evaluates to a derivation, which is written to the store as a `.drv` file. Then Nix **realises** it:
+
+> Ensure a store path is valid.
+>
+> This can be achieved by:
+>
+> - Fetching a pre-built store object from a substituter
+> - Building the corresponding store derivation
+> - Delegating to a remote machine and retrieving the outputs
+>
+> — [Nix Reference Manual 2.35, Glossary](https://nix.dev/manual/nix/2.35/glossary.html)
+
+In other words, `nix build` either downloads the result or builds it.
 
 ```
  .nix ──evaluate──▶ derivation ──instantiate──▶ /nix/store/…-foo.drv ──realise──▶ /nix/store/…-foo
@@ -54,9 +72,9 @@ optional dependency-debugging package after the core `callPackage` refactor.
 
 ---
 Sources:
-- <https://nix.dev/manual/nix/2.34/language/derivations.html>
-- <https://nix.dev/manual/nix/2.34/language/advanced-attributes.html>
-- <https://nix.dev/manual/nix/2.34/language/import-from-derivation.html>
-- <https://nix.dev/manual/nix/2.34/advanced-topics/distributed-builds.html>
-- <https://nix.dev/manual/nix/2.34/advanced-topics/cores-vs-jobs.html>
+- <https://nix.dev/manual/nix/2.35/language/derivations.html>
+- <https://nix.dev/manual/nix/2.35/language/advanced-attributes.html>
+- <https://nix.dev/manual/nix/2.35/language/import-from-derivation.html>
+- <https://nix.dev/manual/nix/2.35/advanced-topics/distributed-builds.html>
+- <https://nix.dev/manual/nix/2.35/advanced-topics/cores-vs-jobs.html>
 - <https://nixos-and-flakes.thiscute.world/best-practices/debugging>

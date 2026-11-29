@@ -9,6 +9,10 @@ hides nested values, and `:q` to exit.
 
 ## 0-5 Minutes: Values and Attribute Sets
 
+> An attribute set is a collection of name-value-pairs, where names must be unique.
+>
+> — [nix.dev, Nix language basics](https://nix.dev/tutorials/nix-language#attribute-set)
+
 Nix data is close to JSON, but lists use spaces and assignments end in
 semicolons.
 
@@ -33,6 +37,10 @@ An attribute set groups named values. A list is ordered. Neither is mutated.
 
 ## 5-9 Minutes: Local Names
 
+> `let` expressions allow assigning names to values for repeated use.
+>
+> — [nix.dev, Nix language basics](https://nix.dev/tutorials/nix-language#let-in)
+
 `let` introduces names for one expression. Definitions are not sequential.
 
 ```nix
@@ -55,7 +63,11 @@ in { inherit name version; }
 
 ## 9-17 Minutes: Functions
 
-Every function takes one argument. Function application uses whitespace.
+> A function always takes exactly one argument. Argument and function body are separated by a colon (`:`).
+>
+> — [nix.dev, Nix language basics](https://nix.dev/tutorials/nix-language#functions)
+
+Function application uses whitespace: `f x` calls `f` with `x`.
 
 ```nix
 (x: x + 1) 2
@@ -100,6 +112,10 @@ the build description.
 
 ## 21-24 Minutes: Laziness
 
+> The Nix language uses lazy evaluation, and `nix repl` by default only computes values when needed.
+>
+> — [nix.dev, Nix language basics](https://nix.dev/tutorials/nix-language#interactive-evaluation)
+
 Nix evaluates values when they are demanded:
 
 ```nix
@@ -111,6 +127,10 @@ or building every package. Laziness does not mean a derivation builds during
 ordinary language evaluation.
 
 ## 24-26 Minutes: Builtins and nixpkgs Libraries
+
+> Nix comes with many functions that are built into the language. They are implemented in C++ as part of the Nix language interpreter.
+>
+> — [nix.dev, Nix language basics](https://nix.dev/tutorials/nix-language#builtins)
 
 `builtins` is part of the Nix evaluator. `lib` and build helpers come from
 nixpkgs.
@@ -155,4 +175,4 @@ path:
 ---
 Sources:
 - <https://nix.dev/tutorials/nix-language>
-- <https://nix.dev/manual/nix/2.34/language/index.html>
+- <https://nix.dev/manual/nix/2.35/language/index.html>

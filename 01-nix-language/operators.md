@@ -50,4 +50,4 @@ Enable them with `extra-experimental-features = pipe-operators`.
 - [strings.md](strings.md): what gets copied to the store
 
 ---
-Source: <https://nix.dev/manual/nix/2.34/language/operators.html>
+Source: <https://nix.dev/manual/nix/2.35/language/operators.html>

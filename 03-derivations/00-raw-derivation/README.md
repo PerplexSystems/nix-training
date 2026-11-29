@@ -31,4 +31,4 @@ store-resident build plan Nix can schedule, substitute, or execute.
 **Next:** [GNU Hello](../01-gnu-hello/README.md).
 
 ---
-Source: <https://nix.dev/manual/nix/2.34/language/derivations.html>
+Source: <https://nix.dev/manual/nix/2.35/language/derivations.html>

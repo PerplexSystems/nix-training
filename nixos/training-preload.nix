@@ -91,6 +91,7 @@ let
       ../README.pt-br.md
       ../WORKSHOP.md
       ../FACILITATOR.md
+      ../GLOSSARY.md
     ];
   };
 in

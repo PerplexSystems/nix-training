@@ -21,7 +21,13 @@ rec {
 nix run .#hello-folks   # Hello, folks!
 ```
 - For each function argument, `callPackage` passes `pkgs.<name>` if it exists. The second argument supplies or overrides specific values.
-- Real-world use: `callPackage ./go-program.nix { buildGoModule = buildGo121Module; }` swaps the toolchain.
+- Real-world use, as nix.dev describes it:
+
+  > For example, functions which represent Go programs often have a parameter `buildGoModule`. It is common to find expressions like `callPackage ./go-program.nix { buildGoModule = buildGo116Module; }` to change the default Go compiler version.
+  >
+  > — [nix.dev, Package parameters and overrides with `callPackage`](https://nix.dev/tutorials/callpackage)
+
+  `buildGo116Module` has since been removed from nixpkgs. The course's pin provides builders such as `buildGo126Module` and `buildGo127Module`; the pattern is the same.
 - `.override` changes the **function arguments**, whether they were filled in automatically or passed explicitly (see [overrides-and-overlays.md](overrides-and-overlays.md)).
 
 ## Your own package set with `callPackageWith`

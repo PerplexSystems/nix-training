@@ -53,5 +53,5 @@ Idiomatic Nix never touches context directly. It matters when you wonder *why* a
 
 ---
 Sources:
-- <https://nix.dev/manual/nix/2.34/language/string-interpolation.html>
-- <https://nix.dev/manual/nix/2.34/language/string-context.html>
+- <https://nix.dev/manual/nix/2.35/language/string-interpolation.html>
+- <https://nix.dev/manual/nix/2.35/language/string-context.html>

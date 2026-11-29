@@ -1,13 +1,21 @@
 # The Nix Language
 
-The Nix language exists to create and compose **derivations**, which are precise descriptions of how to turn existing files into new ones. It is:
+> The Nix language is designed for conveniently creating and composing derivations – precise descriptions of how contents of existing files are used to derive new files. It is a domain-specific, purely functional, lazily evaluated, dynamically typed programming language.
+>
+> — [nix.dev, Nix language basics](https://nix.dev/tutorials/nix-language)
 
-- **Domain-specific:** it has path primitives, indented strings and interpolation, and string contexts for linking files.
-- **Declarative:** there are no sequential steps. Dependencies flow only through data.
-- **Pure:** values never change, and the same inputs give the same outputs.
-- **Functional:** functions are ordinary values.
-- **Lazy:** values are computed only when they are needed.
-- **Dynamically typed:** type errors show up at evaluation time.
+If you know JSON, you already know half of it. nix.dev puts it this way:
+
+> If you are familiar with JSON, imagine the Nix language as JSON with functions.
+
+What each of those words means in practice:
+
+- **Domain-specific:** built for describing files and builds. It has path values (`./site.json`), multi-line strings, and `${ }` interpolation.
+- **Purely functional:** values never change once created, and functions have no side effects.
+- **Lazily evaluated:** a value is computed only when something needs it.
+- **Dynamically typed:** type mistakes show up when you evaluate the code, not before.
+
+A *derivation* is a build recipe; see the [glossary](../GLOSSARY.md).
 
 ## Three-hour workshop
 
@@ -44,5 +52,5 @@ Try expressions interactively with `nix repl`. From `00-getting-started/`, use `
 
 ---
 Sources:
-- <https://nix.dev/manual/nix/2.34/language/index.html>
+- <https://nix.dev/manual/nix/2.35/language/index.html>
 - For a gentler tutorial, see <https://nix.dev/tutorials/nix-language>

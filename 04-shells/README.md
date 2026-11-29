@@ -34,5 +34,5 @@ nix shell --inputs-from . nixpkgs#jq # temporary tools using this flake's input
 
 ---
 Sources:
-- <https://nix.dev/manual/nix/2.34/command-ref/new-cli/nix3-develop.html>
+- <https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-develop.html>
 - <https://nixos.org/manual/nixpkgs/unstable/#sec-pkgs-mkShell>

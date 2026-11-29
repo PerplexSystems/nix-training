@@ -102,8 +102,9 @@ an optional module if the core package check is not passing.
 
 ## 2:15-2:25 - Development Environment
 
-Complete the first two sections of the
-[plain development shell](04-shells/plain-flake-shell/README.md).
+In the [plain development shell](04-shells/plain-flake-shell/README.md),
+run the opening interactive block and the "Run a command without opening an
+interactive shell" block. Skip its experiments unless time remains.
 
 Checkpoint: explain the difference between `nix build`, `nix develop`, and
 `nix develop .#hello`. An interactive shell is writable and can inherit host

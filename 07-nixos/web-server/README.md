@@ -2,7 +2,7 @@
 
 Run this lab **inside the downloadable training guest**, logged in as `gambi`. It describes that guest's disk layout and credentials. It is not a configuration for your host. The directory is standalone and includes its own page recipe, fixture and lock.
 
-The prepared image provides `/home/gambi/nix-training`, nixpkgs, the core build environments, rebuild tooling and **both exact web-system versions** used below. Boot it before starting the clock. Existing images published before this lab need rebuilding or a new release.
+The prepared image provides `/home/gambi/nix-training`, nixpkgs, the core build environments, rebuild tooling and **both exact web-system versions** used below. Boot it before starting the clock.
 
 ## 0-3 minutes: inspect the configuration
 

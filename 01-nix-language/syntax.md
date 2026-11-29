@@ -72,5 +72,5 @@ with pkgs; [ git curl ]                # bring set attributes into scope
 
 ---
 Sources:
-- <https://nix.dev/manual/nix/2.34/language/syntax.html>
-- <https://nix.dev/manual/nix/2.34/language/identifiers.html>
+- <https://nix.dev/manual/nix/2.35/language/syntax.html>
+- <https://nix.dev/manual/nix/2.35/language/identifiers.html>

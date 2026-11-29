@@ -244,7 +244,7 @@ It does **not** restore:
 - `site.json` in the workspace
 - databases or arbitrary mutable service data
 - files outside the system closure
-- a previous nixpkgs pin
+- the previous `flake.lock` or workspace files
 
 A later rebuild still reads the edited `site.json` and can recreate V2.
 

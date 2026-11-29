@@ -39,6 +39,19 @@ test "$("$hello/bin/hello" --greeting='Hello, Gambiconf!')" = 'Hello, Gambiconf!
   grep -F 'Deliberate workshop failure' failed-build.log
 )
 
+(
+  # The callPackage refactor in 06-nixpkgs/packaging.md must keep the same derivation.
+  cd "$repo/03-derivations/01-gnu-hello"
+  cp flake.nix flake.nix.workshop-backup
+  trap 'mv flake.nix.workshop-backup flake.nix' EXIT
+  before=$(nix path-info --offline --derivation .#hello)
+  sed -i '/hello = import \.\/hello\.nix {/,/};/c\          hello = pkgs.callPackage ./hello.nix { };' flake.nix
+  grep -F 'hello = pkgs.callPackage ./hello.nix { };' flake.nix
+  if grep -F 'import ./hello.nix' flake.nix; then exit 1; fi
+  after=$(nix path-info --offline --derivation .#hello)
+  test "$before" = "$after"
+)
+
 site=$(build 03-derivations/02-static-site)
 grep -F '<h1>Hello, Gambiconf!</h1>' "$site/index.html"
 

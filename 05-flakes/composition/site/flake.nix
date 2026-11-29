@@ -14,9 +14,7 @@
     in
     {
       packages = forAllSystems (system: {
-        default = import ./site.nix {
-          inherit (nixpkgs.legacyPackages.${system}) runCommand jq;
-        };
+        default = nixpkgs.legacyPackages.${system}.callPackage ./site.nix { };
       });
     };
 }

@@ -36,5 +36,5 @@ Syntax: `<identifier[/identifier…]>`
 
 ---
 Sources:
-- <https://nix.dev/manual/nix/2.34/language/scope.html>
-- <https://nix.dev/manual/nix/2.34/language/constructs/lookup-path.html>
+- <https://nix.dev/manual/nix/2.35/language/scope.html>
+- <https://nix.dev/manual/nix/2.35/language/constructs/lookup-path.html>

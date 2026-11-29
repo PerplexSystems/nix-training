@@ -1,6 +1,10 @@
 # 02 · The Nix Store
 
-The Nix store is an abstraction for **immutable file system data that can depend on other such data**. The familiar `/nix/store` directory is one kind of store. Binary caches, remote machines, and daemons are others.
+> The Nix store is an abstraction to store immutable file system data (such as software packages) that can have dependencies on other such data.
+>
+> — [Nix Reference Manual 2.35, Nix Store](https://nix.dev/manual/nix/2.35/store/index.html)
+
+In plain words: a place where build results are kept read-only, together with a record of which results need which others. The familiar `/nix/store` directory is one kind of store; binary caches and remote machines are others. Terms such as *store path*, *reference* and *closure* are defined in the [glossary](../GLOSSARY.md).
 
 **Prerequisite:** [01 · The Nix Language](../01-nix-language/README.md)
 
@@ -48,16 +52,18 @@ Checkpoint: point to the output path, one direct reference, the complete
 runtime closure, and the root that keeps the output alive.
 
 ## Extended reading order
-The store model, bottom-up:
-1. [file-system-objects.md](file-system-objects.md): files, directories, and symlinks; flat vs NAR hashing
-2. [store-objects.md](store-objects.md): FSO + references, closures, immutability, content addressing
-3. [store-paths.md](store-paths.md): `/nix/store/<digest>-<name>` and why the store dir matters
-4. [store-types.md](store-types.md): local, daemon, HTTP, S3, SSH stores; URL syntax; `auto`
 
-Using the store day to day:
+Start with what you can see from the command line:
 
-5. [profiles-and-gc.md](profiles-and-gc.md): generations, atomic rollbacks, garbage collection
-6. [substituters.md](substituters.md): serving and consuming binaries over HTTP and SSH
+1. [store-paths.md](store-paths.md): `/nix/store/<digest>-<name>` and why the store dir matters
+2. [store-objects.md](store-objects.md): references, closures, immutability
+3. [profiles-and-gc.md](profiles-and-gc.md): generations, atomic rollbacks, garbage collection
+4. [substituters.md](substituters.md): serving and consuming binaries over HTTP and SSH
+
+Then go deeper into the model:
+
+5. [file-system-objects.md](file-system-objects.md): files, directories, and symlinks; flat vs NAR hashing
+6. [store-types.md](store-types.md): local, daemon, HTTP, S3, SSH stores; URL syntax; `auto`
 
 ## Mental model
 ```
@@ -72,5 +78,5 @@ file system object ──(+ references)──▶ store object ──(hash)──
 
 ---
 Sources:
-- <https://nix.dev/manual/nix/2.34/store/index.html>
-- <https://nix.dev/manual/nix/2.34/package-management/index.html>
+- <https://nix.dev/manual/nix/2.35/store/index.html>
+- <https://nix.dev/manual/nix/2.35/package-management/index.html>
