@@ -1,7 +1,5 @@
 # Build GNU Hello
 
-This recipe is adapted from [Hausdorff Labs' GNU Hello example](https://github.com/hausdorff-labs/nixos-presentation/tree/main/examples/hello): the same version, source archive, hash and enabled checks, with a standalone flake supplying dependencies.
-
 ```sh
 nix flake show
 nix build -L
