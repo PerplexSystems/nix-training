@@ -1,0 +1,248 @@
+/* @theme nix-training */
+
+@import "default";
+
+:root {
+  --ink: #17212b;
+  --muted: #52606d;
+  --paper: #f7f4ec;
+  --panel: #ebe6da;
+  --blue: #315c8c;
+  --green: #3d7055;
+  --orange: #b85c32;
+  --yellow: #e2b93b;
+}
+
+section {
+  background:
+    linear-gradient(90deg, var(--blue) 0 10px, transparent 10px),
+    var(--paper);
+  color: var(--ink);
+  font-family: "Inter", sans-serif;
+  font-size: 27px;
+  line-height: 1.3;
+  padding: 50px 64px 46px 76px;
+}
+
+section::after {
+  color: var(--muted);
+  font-size: 16px;
+  right: 30px;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--blue);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+h1 {
+  font-size: 46px;
+  margin: 0 0 24px;
+}
+
+h2 {
+  font-size: 31px;
+}
+
+p,
+ul,
+ol,
+table,
+pre,
+blockquote {
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+
+li {
+  margin: 7px 0;
+}
+
+strong {
+  color: var(--orange);
+}
+
+a {
+  color: var(--blue);
+}
+
+code {
+  font-family: "JetBrains Mono", monospace;
+}
+
+pre {
+  background: #1f2933;
+  border-left: 6px solid var(--yellow);
+  border-radius: 4px;
+  color: #f5f7fa;
+  font-size: 20px;
+  line-height: 1.28;
+  padding: 16px 20px;
+}
+
+pre code {
+  background: transparent;
+  color: inherit;
+}
+
+.hljs-keyword,
+.hljs-built_in,
+.hljs-meta {
+  color: #ff9d72;
+}
+
+.hljs-string,
+.hljs-attr,
+.hljs-variable,
+.hljs-template-variable {
+  color: #a8d8ff;
+}
+
+.hljs-number,
+.hljs-literal {
+  color: #f8d47a;
+}
+
+.hljs-title,
+.hljs-function,
+.hljs-section {
+  color: #9ee6b8;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: #9fb3c8;
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 22px;
+  width: 100%;
+}
+
+th {
+  background: var(--blue);
+  color: white;
+}
+
+th,
+td {
+  border: 1px solid #c9c2b4;
+  padding: 9px 13px;
+}
+
+tbody tr:nth-child(even) {
+  background: #efeade;
+}
+
+blockquote {
+  border-left: 6px solid var(--green);
+  color: var(--ink);
+  font-size: 32px;
+  font-weight: 650;
+  padding-left: 24px;
+}
+
+section.title {
+  background:
+    radial-gradient(circle at 82% 20%, #3f79ad 0 9%, transparent 9.5%),
+    linear-gradient(135deg, #17212b 0 58%, #315c8c 58% 100%);
+  color: white;
+  padding: 100px 90px;
+}
+
+section.title::after {
+  display: none;
+}
+
+section.title h1,
+section.title h2 {
+  color: white;
+}
+
+section.title h1 {
+  font-size: 64px;
+  margin-bottom: 20px;
+}
+
+section.title h2 {
+  font-size: 34px;
+  font-weight: 500;
+}
+
+section.title p {
+  color: #dce8f2;
+  font-size: 25px;
+}
+
+section.section {
+  background:
+    linear-gradient(90deg, var(--green) 0 14px, transparent 14px),
+    #edf1e9;
+}
+
+section.section h1 {
+  color: var(--green);
+}
+
+section.exercise,
+section.demo,
+section.recap,
+section.appendix {
+  padding-top: 74px;
+}
+
+section.exercise::before,
+section.demo::before,
+section.recap::before,
+section.appendix::before {
+  color: white;
+  font-size: 14px;
+  font-weight: 800;
+  left: 76px;
+  letter-spacing: 0.14em;
+  padding: 5px 10px;
+  position: absolute;
+  top: 28px;
+}
+
+section.exercise::before {
+  background: var(--orange);
+  content: "EXERCISE";
+}
+
+section.demo::before {
+  background: var(--blue);
+  content: "LIVE DEMO";
+}
+
+section.recap::before {
+  background: var(--green);
+  content: "RECAP";
+}
+
+section.appendix::before {
+  background: var(--muted);
+  content: "APPENDIX";
+}
+
+section.exercise {
+  background:
+    linear-gradient(90deg, var(--orange) 0 10px, transparent 10px),
+    #fbf0e9;
+}
+
+section.recap {
+  background:
+    linear-gradient(90deg, var(--green) 0 10px, transparent 10px),
+    #edf1e9;
+}
+
+section.appendix {
+  background:
+    linear-gradient(90deg, var(--muted) 0 10px, transparent 10px),
+    #f1f3f4;
+}
