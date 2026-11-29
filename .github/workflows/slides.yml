@@ -32,7 +32,7 @@ jobs:
       - name: Link PDF artifacts
         run: nix build .#slides --out-link result-slides
       - name: Upload slides
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: nix-training-slides
           path: result-slides/*.pdf
