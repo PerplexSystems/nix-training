@@ -13,7 +13,7 @@ Use the standalone [web-server lab](web-server/README.md) inside the updated tra
 3. Change the page to the prebuilt second version and switch again.
 4. Roll back and observe the original page and system generation.
 
-The image preloads the core sources and tools and supplies `nixos-rebuild`. Boot with at least 2 GiB RAM before starting the lab (`make run VM_MEMORY=2048`). The core package/shell exercises and this switch/rollback workflow are checked offline by the image workflow. Optional devenv and icat extensions are not preloaded.
+The image preloads the core sources and tools, the optional `icat` exercise, and `nixos-rebuild`. Boot with at least 2 GiB RAM before starting the lab (`make run VM_MEMORY=2048`). The core package/shell exercises, `icat`, and this switch/rollback workflow are checked offline by the image workflow. The optional devenv extension is not preloaded.
 
 The [two-machine integration test](vm-testing.md) is a short instructor
 walkthrough in the core workshop. Run it on a prewarmed Linux host rather than

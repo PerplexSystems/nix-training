@@ -39,9 +39,9 @@ Confirm that:
 - Both specified web-system generations switch and roll back.
 - Port 2222 is free for learners and port 2223 is free for acceptance checks.
 
-Do not build the training image during the workshop. Do not depend on cold
-devenv or `icat` downloads. Do not run the NixOS integration test nested inside
-the guest.
+Do not build the training image during the workshop. Do not depend on a cold
+devenv download; the optional `icat` exercise is preloaded. Do not run the NixOS
+integration test nested inside the guest.
 
 ## Timing and Hard Stops
 

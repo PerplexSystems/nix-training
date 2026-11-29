@@ -59,7 +59,7 @@ an attribute-set argument:
 { stdenv, fetchurl }:
 stdenv.mkDerivation {
   pname = "hello";
-  version = "2.12.1";
+  version = "2.12";
   src = fetchurl { /* pinned source */ };
 }
 ```

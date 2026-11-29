@@ -41,6 +41,6 @@ As [releases](https://github.com/PerplexSystems/nix-training/releases/latest) of
 
 Pull requests constroem e validam as duas arquiteturas, sem enviar imagens para o armazenamento de artefatos do Actions. Na branch `main`, cada imagem validada é anexada diretamente a uma release em rascunho. A release só é publicada e marcada como mais recente quando os dois jobs passam e os dois arquivos estão completos. Execuções interrompidas podem deixar um rascunho não publicado; repetir os jobs que falharam reutiliza esse rascunho.
 
-A imagem atualizada inclui um diretório editável `~/nix-training`, o nixpkgs fixado, as dependências dos exercícios principais e as ferramentas de rebuild. Comece com `cd ~/nix-training/00-getting-started`. Os exemplos opcionais de devenv e icat exigem downloads adicionais. `make test VM_MEMORY=2048` verifica os exercícios principais offline e o ciclo de switch/rollback do servidor web.
+A imagem atualizada inclui um diretório editável `~/nix-training`, o nixpkgs fixado, as dependências dos exercícios principais, o exercício opcional de `icat` e as ferramentas de rebuild. Comece com `cd ~/nix-training/00-getting-started`. O exemplo opcional de devenv exige downloads adicionais. `make test VM_MEMORY=2048` verifica os exercícios principais offline e o ciclo de switch/rollback do servidor web.
 
 Consulte [Training VM](README.md#training-vm) para os comandos de construção, requisitos do QEMU e configuração de SSH.
