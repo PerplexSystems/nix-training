@@ -76,7 +76,6 @@ in
           Type = "root";
           Format = "ext4";
           Label = "nixos";
-          Minimize = "guess";
           SizeMinBytes = "8G";
         };
       };

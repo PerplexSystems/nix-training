@@ -39,7 +39,11 @@ if [[ $(uname -s) == Linux ]]; then
   build "$repo/06-nixpkgs/icat#icat"
   host="web-lab-${system%%-linux}"
   build "$repo/07-nixos/web-server#nixosConfigurations.$host.config.system.build.toplevel"
-  build "$repo/07-nixos/web-server#checks.$system.web"
+  # The NixOS VM test boots QEMU guests and requires a KVM-capable builder.
+  # GitHub's ARM runner provides no KVM, so CI enables this only on x86_64.
+  if [[ ${RUN_WEB_VM_TEST:-} == 1 ]]; then
+    build "$repo/07-nixos/web-server#checks.$system.web"
+  fi
 fi
 
 echo 'All native tutorial outputs built successfully.'
