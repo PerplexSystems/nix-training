@@ -21,11 +21,14 @@ $(error Unsupported host OS: $(HOST_OS))
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help tutorials image vm run test
+.PHONY: help tutorials slides slides-check slides-preview image vm run test
 
 help:
 	@printf '%s\n' \
 		'make tutorials  Build and check every native tutorial output' \
+		'make slides     Build the seven module PDFs and combined deck (Linux only)' \
+		'make slides-check  Build and validate slide PDFs (Linux only)' \
+		'make slides-preview  Serve the Markdown decks with live reload (Linux only)' \
 		'make image  Build or download the $(VM_ARCH) qcow2 image' \
 		'make vm     Build the NixOS VM launcher (Linux only)' \
 		'make run    Boot the image in disposable QEMU state (SSH on localhost:$(VM_SSH_PORT))' \
@@ -33,6 +36,16 @@ help:
 
 tutorials:
 	bash scripts/build-tutorials.sh
+
+slides:
+	nix build .#slides --out-link result-slides
+
+slides-check:
+	nix build .#checks.$$(nix eval --impure --raw --expr builtins.currentSystem).slides --no-link
+
+slides-preview:
+	nix develop .#slides --command marp --server \
+		--theme-set slides/theme/nix-training.css slides
 
 ifeq ($(HOST_OS),Darwin)
 image: $(VM_IMAGE)

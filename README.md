@@ -11,6 +11,22 @@ contains the required reading, hands-on checkpoints, and hard time boundaries.
 Instructors should also use the [facilitator guide](FACILITATOR.md). The numbered
 modules below remain the extended course and reference library.
 
+## PDF slides
+
+The instructor decks for modules 01 through 07 are authored as Markdown under
+[`slides/`](slides/README.md). The existing module notes remain the canonical,
+detailed material. On Linux, build the seven individual PDFs and the combined
+deck with:
+
+```sh
+make slides
+make slides-check
+```
+
+`make slides-preview` starts Marp's local preview server. CI publishes the PDFs
+as a workflow artifact; generated files are not committed or added to the
+training image closure.
+
 ## What is Nix?
 
 Nix is a **purely functional package manager**. It treats packages like values in a functional language: they are built by side-effect-free functions and never change after they are built. Each package lives in its own directory in the **Nix store**:

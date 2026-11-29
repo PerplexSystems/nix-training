@@ -19,6 +19,13 @@ Cada exemplo executável tem seu próprio `flake.nix` e `flake.lock` e pode ser 
 
 Mantenha os arquivos de lock fornecidos: todos os exemplos usam a mesma revisão do nixpkgs para reaproveitar downloads. A revisão suporta Linux x86_64, Linux ARM64 e macOS Apple Silicon. Em um Mac Intel, faça os exercícios na VM Linux x86_64.
 
+## Slides em PDF
+
+Os slides dos módulos 01 a 07 são escritos em Markdown no diretório
+[`slides/`](slides/README.md). Os textos dos módulos continuam sendo a fonte
+detalhada e canônica. No Linux, `make slides` gera os sete PDFs e a apresentação
+completa; `make slides-check` valida os arquivos gerados.
+
 ## Módulos
 
 Os textos dos módulos estão em inglês.

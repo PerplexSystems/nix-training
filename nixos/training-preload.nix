@@ -79,6 +79,7 @@ let
       ../08-declarative-infra
       ../nixos
       ../scripts
+      ../slides
       ../.github
       ../.envrc
       ../.gitignore

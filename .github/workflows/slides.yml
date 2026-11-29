@@ -1,0 +1,39 @@
+name: "[Slides] Build PDFs"
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: slides-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: cachix/install-nix-action@v31
+      - name: Enable unprivileged user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Restore and save Nix store
+        uses: nix-community/cache-nix-action@v7
+        with:
+          primary-key: slides-${{ hashFiles('flake.lock') }}-${{ github.sha }}
+          restore-prefixes-first-match: |
+            slides-${{ hashFiles('flake.lock') }}-
+            slides-
+          save: ${{ github.ref == 'refs/heads/main' }}
+          gc-max-store-size-linux: 2G
+      - name: Build and validate PDFs
+        run: make slides-check
+      - name: Link PDF artifacts
+        run: nix build .#slides --out-link result-slides
+      - name: Upload slides
+        uses: actions/upload-artifact@v6
+        with:
+          name: nix-training-slides
+          path: result-slides/*.pdf
+          if-no-files-found: error
