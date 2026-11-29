@@ -33,12 +33,10 @@ Read [derivations.md](derivations.md) through the evaluation, instantiation,
 and realisation distinction, then run these standalone flakes in order using
 their supplied locks.
 
-| Exercise | Time | Result |
-|---|---|---|
-| [00 · Raw derivation](00-raw-derivation/README.md) | 10 min | Inspect a `.drv` and build a text file |
-| [01 · GNU Hello](01-gnu-hello/README.md) | 30 min | Compile, check, inspect, and debug an executable |
-| [02 · Static site](02-static-site/README.md) | 20 min | Package local data and verify generated HTML |
-| [`callPackage` refactor](../06-nixpkgs/packaging.md#simplify-the-wrapper) | 10 min | Let nixpkgs inject recipe dependencies |
+- [00 · Raw derivation](00-raw-derivation/README.md)
+- [01 · GNU Hello](01-gnu-hello/README.md)
+- [02 · Static site](02-static-site/README.md)
+- [`callPackage` refactor](../06-nixpkgs/packaging.md#simplify-the-wrapper)
 
 From the raw-derivation directory:
 
