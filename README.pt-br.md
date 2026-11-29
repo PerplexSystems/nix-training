@@ -6,7 +6,14 @@ Material do treinamento de Nix criado para a [Gambiconf 2026](https://gambiconf.
 
 ## Como seguir o curso
 
-Comece pelo módulo **00**. Usamos flakes desde o primeiro exercício, com `nix build`, `nix run` e `nix develop`. O módulo 05 aprofunda o que você já terá utilizado.
+Para o workshop de três horas, siga [Nix in Three Hours](WORKSHOP.md). O roteiro
+marca o conteúdo obrigatório, os exercícios práticos e os limites de tempo. O
+[guia do instrutor](FACILITATOR.md) cobre preparação e alternativas para as
+demonstrações. Os textos desses dois guias estão em inglês.
+
+Para o curso estendido, comece pelo módulo **00**. Usamos flakes desde o
+primeiro exercício, com `nix build`, `nix run` e `nix develop`. O módulo 05
+aprofunda o que você já terá utilizado.
 
 Cada exemplo executável tem seu próprio `flake.nix` e `flake.lock` e pode ser copiado separadamente. Execute os comandos **dentro do diretório do exemplo**. O flake da raiz serve para manter o repositório e construir a VM do curso.
 

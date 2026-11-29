@@ -4,7 +4,11 @@ You have used flakes since [module 00](../00-getting-started/README.md). Now mai
 
 **Prerequisites:** [01 · Language](../01-nix-language/README.md), [03 · Derivations](../03-derivations/README.md), [04 · Development shells](../04-shells/README.md).
 
-## Workshop
+## Extended workshop
+
+The three-hour core introduces inputs, locks, packages, shells, checks, and
+NixOS configurations where they are used. This composition exercise is a
+15-20-minute follow-up rather than part of the timed core.
 
 Work through the standalone [composition example](composition/README.md), 15–20 minutes:
 

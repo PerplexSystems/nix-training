@@ -2,7 +2,7 @@ HOST_OS ?= $(shell uname -s)
 HOST_ARCH ?= $(shell uname -m)
 VM_SSH_PORT ?= 2222
 TEST_SSH_PORT ?= 2223
-VM_MEMORY ?= 1024
+VM_MEMORY ?= 2048
 
 ifneq ($(filter $(HOST_ARCH),arm64 aarch64),)
 VM_ARCH := aarch64
@@ -27,8 +27,8 @@ help:
 	@printf '%s\n' \
 		'make image  Build or download the $(VM_ARCH) qcow2 image' \
 		'make vm     Build the NixOS VM launcher (Linux only)' \
-		'make run    Boot the image in QEMU (SSH on localhost:$(VM_SSH_PORT))' \
-		'make test   Check the image, boot, SSH login, and sudo access'
+		'make run    Boot the image in disposable QEMU state (SSH on localhost:$(VM_SSH_PORT))' \
+		'make test   Check boot, SSH, offline workshop exercises, and NixOS rollback'
 
 ifeq ($(HOST_OS),Darwin)
 image: $(VM_IMAGE)
@@ -63,5 +63,5 @@ else
 endif
 
 test: image
-	VM_ARCH='$(VM_ARCH)' VM_SSH_PORT='$(TEST_SSH_PORT)' \
+	VM_ARCH='$(VM_ARCH)' VM_SSH_PORT='$(TEST_SSH_PORT)' VM_MEMORY='$(VM_MEMORY)' \
 		nix develop .#ci --command bash scripts/check-vm-image.sh '$(VM_IMAGE)'

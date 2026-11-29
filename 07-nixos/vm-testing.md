@@ -1,6 +1,14 @@
 # Integration testing with NixOS VMs
 
-The web-server flake includes an optional **two-machine test**, separate from the thirty-minute hands-on lab. `testers.runNixOSTest` boots a server using the same `web-server.nix` module and a client that requests the page through the virtual network.
+The web-server flake includes an optional **two-machine test**, separate from
+the system switch lab. `testers.runNixOSTest` boots a server using the same
+`web-server.nix` module and a client that requests the page through the virtual
+network.
+
+In the three-hour workshop, read `test.nix` and identify `nodes`,
+`testScript`, service readiness, port readiness, and the client assertion. The
+instructor may demonstrate the build on a prewarmed Linux host with KVM. Do not
+run it nested inside the training guest.
 
 From `web-server/`, on a matching Linux builder with KVM:
 

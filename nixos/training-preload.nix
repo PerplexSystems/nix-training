@@ -18,6 +18,15 @@ let
     inherit (pkgs) bash;
   };
   site = import ../03-derivations/02-static-site/site.nix { inherit (pkgs) runCommand jq; };
+  siteContentCheck =
+    pkgs.runCommand "training-site-content-check"
+      {
+        nativeBuildInputs = [ pkgs.gnugrep ];
+      }
+      ''
+        grep -F '<h1>Hello, Gambiconf!</h1>' ${site}/index.html
+        touch "$out"
+      '';
   webSystem = nixpkgs.lib.nixosSystem {
     inherit system;
     modules = [ ../07-nixos/web-server/configuration.nix ];
@@ -61,6 +70,8 @@ let
       ../LICENSE
       ../README.md
       ../README.pt-br.md
+      ../WORKSHOP.md
+      ../FACILITATOR.md
     ];
   };
 in
@@ -96,6 +107,7 @@ in
     jsonEnvironment
     greeting
     site
+    siteContentCheck
     webSystem.config.system.build.toplevel
     webSystemV2.config.system.build.toplevel
   ];

@@ -4,13 +4,20 @@
 
 Notes and tutorials for our Nix training, originally created for [Gambiconf 2026](https://gambiconf.dev/ "Gambiconf 2026").
 
+## Three-hour workshop
+
+For the instructor-led course, follow [Nix in Three Hours](WORKSHOP.md). It
+contains the required reading, hands-on checkpoints, and hard time boundaries.
+Instructors should also use the [facilitator guide](FACILITATOR.md). The numbered
+modules below remain the extended course and reference library.
+
 ## What is Nix?
 
 Nix is a **purely functional package manager**. It treats packages like values in a functional language: they are built by side-effect-free functions and never change after they are built. Each package lives in its own directory in the **Nix store**:
 
 ```
 /nix/store/q06x3jll2yfzckz2bzqak089p43ixkkq-firefox-33.1/
-           └─ hash of the full build dependency graph ─┘
+           └─ hash-derived identity for this store object ─┘
 ```
 
 That one idea leads to the rest:
@@ -44,7 +51,7 @@ Nix runs on Linux, macOS and even Windows [Through NixOS-WSL](https://github.com
 
 ## How to use this repo
 
-- Start at **00** and work through the modules in order. Flakes are the course's interface from the first exercise; module 05 explores them in depth.
+- For the three-hour session, follow [WORKSHOP.md](WORKSHOP.md). For the extended course, start at **00** and work through the modules in order. Flakes are the course's interface from the first exercise; module 05 explores them in depth.
 - Each runnable exercise has a standalone `flake.nix` and `flake.lock`. Run its commands **inside its directory**. The root flake maintains this repository and builds the training VM.
 - Keep the supplied locks during the workshop. Examples share the root nixpkgs source and revision so cached dependencies can be reused. This pin supports x86_64 Linux, ARM64 Linux and Apple Silicon macOS; Intel Mac participants use the x86_64 guest.
 - Every note ends with the upstream **Source** links. The notes are condensed summaries, and the manual remains the authority.
@@ -83,7 +90,7 @@ The launcher uses your host's Nix store and writes guest state to `nix-training.
 Run a downloaded file directly with QEMU, or use `make run` to select the correct command. This example is for x86_64; for a local build, use `result/nix-training-x86_64.qcow2` as the drive path:
 
 ```sh
-qemu-system-x86_64 -m 1024 -machine q35 -drive if=pflash,format=raw,readonly=on,file=/path/to/edk2-x86_64-code.fd -drive file=nix-training-x86_64.qcow2,format=qcow2,if=virtio -nic user,hostfwd=tcp:127.0.0.1:2222-:22 -nographic
+qemu-system-x86_64 -m 2048 -machine q35 -drive if=pflash,format=raw,readonly=on,file=/path/to/edk2-x86_64-code.fd -drive file=nix-training-x86_64.qcow2,format=qcow2,if=virtio -nic user,hostfwd=tcp:127.0.0.1:2222-:22 -nographic
 ```
 
 Log in on the console as `gambi` with password `gambi`, or connect with `ssh -p 2222 gambi@127.0.0.1`. The updated image creates a writable `~/nix-training` workspace and preloads the pinned nixpkgs source, core exercise tools, Hello's compiler environment and both specified web-lab system versions. Start with `cd ~/nix-training/00-getting-started`. Keep the supplied locks and use at least 2 GiB RAM for the NixOS lab; optional devenv and icat need additional downloads. The guest enables `nix-command` and `flakes`. You can also add this to `~/.ssh/config`:

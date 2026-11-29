@@ -1,6 +1,7 @@
 # 00 · Getting started with a flake
 
-**Goal:** build and run a package before unpacking the language behind it. Allow 10–15 minutes.
+**Goal:** build and run a package before unpacking the language behind it. Allow
+10 minutes in the core workshop; keep the Git note as post-workshop reference.
 
 Use the [training VM](../README.md#training-vm), or an existing Nix installation with `nix-command` and `flakes` enabled. On another installation, add `experimental-features = nix-command flakes` to `~/.config/nix/nix.conf` (create the file if needed). The supplied VM already enables both.
 

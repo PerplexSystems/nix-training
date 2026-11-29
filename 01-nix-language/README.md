@@ -9,7 +9,13 @@ The Nix language exists to create and compose **derivations**, which are precise
 - **Lazy:** values are computed only when they are needed.
 - **Dynamically typed:** type errors show up at evaluation time.
 
-## Reading Order
+## Three-hour workshop
+
+Use the [30-minute guided language lab](workshop.md). It teaches the constructs
+needed to read the package recipes in module 03. The files below are reference
+material and are not required during the timed workshop.
+
+## Extended reading order
 
 **Prerequisite:** [00 · Getting started](../00-getting-started/README.md). Keep its `flake.nix` open: `inputs` is an attribute set, `outputs` is a function, and `forAllSystems` applies another function to each supported system. You can use the supplied scaffold while learning these pieces.
 

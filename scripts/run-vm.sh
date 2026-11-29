@@ -4,7 +4,7 @@ set -euo pipefail
 image=${1:?Usage: run-vm.sh IMAGE.qcow2}
 arch=${VM_ARCH:-$(uname -m)}
 ssh_port=${VM_SSH_PORT:-2222}
-memory=${VM_MEMORY:-1024}
+memory=${VM_MEMORY:-2048}
 
 case "$arch" in
   arm64 | aarch64) arch=aarch64 ;;

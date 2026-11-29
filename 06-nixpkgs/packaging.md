@@ -4,6 +4,13 @@ You already compiled [GNU Hello](../03-derivations/01-gnu-hello/README.md) with 
 
 ## Simplify the wrapper
 
+Before editing, record the package's derivation path:
+
+```sh
+before=$(nix path-info --derivation .#hello)
+printf '%s\n' "$before"
+```
+
 Inside that flake's per-system definition, replace:
 
 ```nix
@@ -18,7 +25,17 @@ with:
 hello = pkgs.callPackage ./hello.nix { };
 ```
 
-Run `nix build` and `nix run`. The derivation is the same: dependency injection changed, not the package's build inputs. Continue with [callpackage.md](callpackage.md) for overrides.
+Run `nix build` and `nix run`, then compare the build plan:
+
+```sh
+after=$(nix path-info --derivation .#hello)
+test "$before" = "$after"
+```
+
+The derivation is the same: dependency injection changed, not the package's
+build inputs. `callPackage` inspects the package function's argument names and
+supplies matching attributes from nixpkgs. Continue with
+[callpackage.md](callpackage.md) for overrides after the core workshop.
 
 ## A package with dependencies
 

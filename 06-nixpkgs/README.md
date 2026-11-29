@@ -4,11 +4,22 @@
 
 **Prerequisites:** [03 · Derivations](../03-derivations/README.md) and [01 · Language](../01-nix-language/README.md)
 
-## Reading order
-1. [callpackage.md](callpackage.md): recipes as functions, automatic arguments, `callPackageWith`
-2. [packaging.md](packaging.md): refactor module 03's Hello wrapper, then build the optional standalone [icat flake](icat/README.md) and diagnose missing dependencies
-3. [stdenv.md](stdenv.md): `mkDerivation`, phases and hooks, `nativeBuildInputs` vs `buildInputs`, `finalAttrs`
-4. [overrides-and-overlays.md](overrides-and-overlays.md): `override` / `overrideAttrs` / overlays (`final` vs `prev`)
+## Three-hour workshop
+
+Complete only the [`callPackage` refactor](packaging.md#simplify-the-wrapper)
+after the module 03 packages. It connects package functions to the nixpkgs
+package set without opening the larger customization topics below.
+
+## Extended reading order
+
+1. [callpackage.md](callpackage.md): recipes as functions, automatic
+   arguments, and `callPackageWith`.
+2. [packaging.md](packaging.md): build the optional standalone
+   [icat flake](icat/README.md) and diagnose missing dependencies.
+3. [stdenv.md](stdenv.md): phases, hooks, dependency categories, and
+   `finalAttrs`.
+4. [overrides and overlays](overrides-and-overlays.md): `override`,
+   `overrideAttrs`, and package-set overlays.
 
 ## Anatomy of a recipe
 ```nix

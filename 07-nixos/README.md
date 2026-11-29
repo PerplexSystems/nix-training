@@ -4,18 +4,22 @@ NixOS applies the same dependency model to a system: packages, `/etc`, services,
 
 **Prerequisites:** [06 · Nixpkgs](../06-nixpkgs/README.md). Flakes have been the course interface since module 00.
 
-## Thirty-minute hands-on lab
+## 23-minute workshop capstone
 
 Use the standalone [web-server lab](web-server/README.md) inside the updated training image:
 
 1. Inspect its flake and imported modules.
 2. Switch to a system serving the static page from module 03.
-3. Change the page and switch again.
-4. Roll back and observe the original page.
+3. Change the page to the prebuilt second version and switch again.
+4. Roll back and observe the original page and system generation.
 
 The image preloads the core sources and tools and supplies `nixos-rebuild`. Boot with at least 2 GiB RAM before starting the lab (`make run VM_MEMORY=2048`). The core package/shell exercises and this switch/rollback workflow are checked offline by the image workflow. Optional devenv and icat extensions are not preloaded.
 
-## Reading order
+The [two-machine integration test](vm-testing.md) is a short instructor
+walkthrough in the core workshop. Run it on a prewarmed Linux host rather than
+nested inside the training guest.
+
+## Extended reading order
 
 1. [configuration.md](configuration.md): system outputs, building versus activation, and VM entry points.
 2. [module-system.md](module-system.md): options, types, merging and imports.

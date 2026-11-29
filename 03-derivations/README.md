@@ -9,22 +9,18 @@ A **derivation** is the bridge between the language and the store. A Nix express
 
 **Prerequisites:** [01 · Language](../01-nix-language/README.md), [02 · Store](../02-nix-store/README.md)
 
-## Reading order
-1. [derivations.md](derivations.md): `name`/`system`/`builder`, outputs, and how attributes become env vars
-2. [advanced-attributes.md](advanced-attributes.md): output checks, structured attrs, fixed-output and content-addressed derivations
-3. [import-from-derivation.md](import-from-derivation.md): when evaluation waits on a build, and why that hurts
-4. [distributed-builds.md](distributed-builds.md): remote builders, `max-jobs` vs `cores`
-5. [debugging.md](debugging.md): `--show-trace`, `nix repl`, tracing, and keeping failed builds
+## Core workshop path
 
-## Try it
-
-Run these standalone flakes in order, using their supplied locks:
+Read [derivations.md](derivations.md) through the evaluation, instantiation,
+and realisation distinction, then run these standalone flakes in order using
+their supplied locks.
 
 | Exercise | Time | Result |
 |---|---|---|
-| [00 · Raw derivation](00-raw-derivation/README.md) | 5 min | A text file built by a declared Bash |
-| [01 · GNU Hello](01-gnu-hello/README.md) | 10–15 min | A compiled and checked executable |
-| [02 · Static site](02-static-site/README.md) | 5–10 min | HTML generated from local JSON |
+| [00 · Raw derivation](00-raw-derivation/README.md) | 10 min | Inspect a `.drv` and build a text file |
+| [01 · GNU Hello](01-gnu-hello/README.md) | 30 min | Compile, check, inspect, and debug an executable |
+| [02 · Static site](02-static-site/README.md) | 20 min | Package local data and verify generated HTML |
+| [`callPackage` refactor](../06-nixpkgs/packaging.md#simplify-the-wrapper) | 10 min | Let nixpkgs inject recipe dependencies |
 
 From the raw-derivation directory:
 
@@ -34,7 +30,25 @@ nix build -L
 cat result
 ```
 
-Keep advanced attributes, IFD and distributed builds as reference or extension material after the core exercises. [Module 06](../06-nixpkgs/README.md) deepens the packaging model with `callPackage` and an optional `icat` challenge from nix.dev.
+For failures, use `nix build -L`, then `nix log` on the failed or named
+derivation. Change one input at a time and restore deliberate failures before
+continuing.
+
+## Extension material
+
+These topics are intentionally outside the three-hour workshop:
+
+1. [Advanced attributes](advanced-attributes.md): output checks, structured
+   attributes, fixed-output and content-addressed derivations.
+2. [Import from derivation](import-from-derivation.md): evaluation that waits
+   on builds and its performance cost.
+3. [Distributed builds](distributed-builds.md): remote builders and
+   `max-jobs` versus `cores`.
+4. [Debugging](debugging.md): evaluation tracing and preserving failed build
+   directories.
+
+[Module 06](../06-nixpkgs/README.md) continues with overrides, overlays, and an
+optional dependency-debugging package after the core `callPackage` refactor.
 
 **Next:** [04 · Shells](../04-shells/README.md) shows how to use derivations as development environments.
 
