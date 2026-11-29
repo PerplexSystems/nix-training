@@ -60,6 +60,24 @@
           system,
           ...
         }:
+        let
+          slides = pkgs.callPackage ./slides { };
+          slidesSource = lib.fileset.toSource {
+            root = ./.;
+            fileset = lib.fileset.unions [
+              ./01-nix-language
+              ./02-nix-store
+              ./03-derivations
+              ./04-shells
+              ./05-flakes
+              ./06-nixpkgs
+              ./07-nixos
+              ./slides
+              ./WORKSHOP.md
+              ./FACILITATOR.md
+            ];
+          };
+        in
         {
           packages =
             lib.optionalAttrs (system == "x86_64-linux") {
@@ -67,7 +85,28 @@
             }
             // lib.optionalAttrs (system == "aarch64-linux") {
               qemu-image = self.nixosConfigurations.training-image-aarch64.config.system.build.image;
+            }
+            // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+              inherit slides;
             };
+
+          checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+            slides =
+              pkgs.runCommand "nix-training-slides-check"
+                {
+                  nativeBuildInputs = [
+                    pkgs.gnugrep
+                    pkgs.poppler-utils
+                    pkgs.python3
+                    pkgs.qpdf
+                  ];
+                }
+                ''
+                  python3 ${./scripts/check-slides.py} ${slidesSource}
+                  bash ${./scripts/check-slides-pdf.sh} ${slides}
+                  touch "$out"
+                '';
+          };
 
           # nix fmt + nix flake check (auto-wired by flakeModule)
           treefmt = {
@@ -91,6 +130,26 @@
               shellHook = ''
                 echo "Entering CI shell..."
               '';
+            };
+          }
+          // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+            slides = pkgs.mkShellNoCC {
+              name = "slides-shell";
+              packages = [
+                pkgs.chromium
+                pkgs.inter
+                pkgs.jetbrains-mono
+                pkgs.marp-cli
+                pkgs.poppler-utils
+                pkgs.qpdf
+              ];
+
+              FONTCONFIG_FILE = pkgs.makeFontsConf {
+                fontDirectories = [
+                  pkgs.inter
+                  pkgs.jetbrains-mono
+                ];
+              };
             };
           };
 
