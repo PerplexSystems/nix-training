@@ -19,7 +19,7 @@ jobs:
     outputs:
       tag: ${{ steps.release.outputs.tag }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Create draft release
         id: release
         env:
@@ -49,7 +49,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Test CI scripts
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
       - uses: cachix/install-nix-action@v31
@@ -92,7 +92,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Publish latest working image
         env:
           GH_TOKEN: ${{ github.token }}
