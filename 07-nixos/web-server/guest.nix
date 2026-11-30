@@ -44,6 +44,7 @@
     pkgs.curl
     pkgs.jq
     pkgs.nano
+    pkgs.gnumake
   ];
 
   system.stateVersion = "25.11";
